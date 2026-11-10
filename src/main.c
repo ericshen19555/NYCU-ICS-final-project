@@ -17,12 +17,12 @@ bool NULL_then_fuck(const void *ptr, const char *ERR_msg) {
 }
 
 Result commands_handler() {
-    if (NULL_then_fuck(fgets(input_line, MAX_LINE_LEN, stdin), "fucked when reading a line.")) return ERR;
+    if (NULL_then_fuck(fgets(input_line, MAX_LINE_LEN, stdin), ERR_READING_LINE)) return ERR;
     char *tok_state = NULL;
     char *command = strtok_r(input_line, SPACES, &tok_state);
-    if (NULL_then_fuck(command, "the inputed line was fucked.")) return ERR;
+    if (NULL_then_fuck(command, ERR_INPUTED_LINE)) return ERR;
     struct Command *res = lookup_command(command, strlen(command));
-    if (NULL_then_fuck(res, "the inputed line was fucked.")) return ERR;
+    if (NULL_then_fuck(res, ERR_INPUTED_LINE)) return ERR;
     switch (res->id) {
         case CMD_IMPORT:
             break;
@@ -47,7 +47,7 @@ Result commands_handler() {
         case CMD_QUIT:
             return QUIT;
         default:
-            fprintf(stderr, "the inputed command was fucked.");
+            fprintf(stderr, ERR_COMMAND);
             return ERR;
     }
     return OK;

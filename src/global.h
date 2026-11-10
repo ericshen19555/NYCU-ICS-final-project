@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "errors.h"
+
 typedef enum {
     CMD_IMPORT, 
     CMD_PRICE, 
