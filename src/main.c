@@ -12,12 +12,12 @@ typedef enum {
 char input_line[MAX_LINE_LEN];
 const char SPACES[] = " \t\n\v\f\r";
 
-int NULL_then_fuck(const void *ptr, const char *FUCK_msg) {
+bool NULL_then_fuck(const void *ptr, const char *FUCK_msg) {
     if (ptr == NULL) {
         if (FUCK_msg) FUCKING(FUCK_msg);
-        return 1;
+        return true;
     }
-    return 0;
+    return false;
 }
 
 Result commands_handler() {
@@ -102,7 +102,7 @@ Result commands_handler() {
 }
 
 int main(void) {
-    while (1) {
+    while (true) {
         Result res = commands_handler();
         if (res == FUCK || res == QUIT) break;
     }
