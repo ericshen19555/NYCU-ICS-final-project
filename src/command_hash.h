@@ -31,11 +31,21 @@
 
 #line 1 "src/commands.gperf"
 
-#define GPERF_COMPILING
-#include "global.h"
-
-#line 7 "src/commands.gperf"
-struct Command { const char *name; CommandId id; };
+enum CommandId {
+    CMD_IMPORT, 
+    CMD_PRICE, 
+    CMD_PROMO, 
+    CMD_CART, 
+    CMD_ADD, 
+    CMD_CHECKOUT, 
+    CMD_QUERY, 
+    CMD_REPORT, 
+    CMD_SAVE, 
+    CMD_LOAD, 
+    CMD_QUIT
+};
+#line 17 "src/commands.gperf"
+struct Command { const char *name; enum CommandId id; };
 
 #define TOTAL_KEYWORDS 11
 #define MIN_WORD_LENGTH 3
@@ -96,30 +106,30 @@ lookup_command (register const char *str, register size_t len)
   static struct Command wordlist[] =
     {
       {""}, {""}, {""}, {""},
-#line 12 "src/commands.gperf"
+#line 22 "src/commands.gperf"
       {"CART",CMD_CART},
-#line 15 "src/commands.gperf"
+#line 25 "src/commands.gperf"
       {"QUERY",CMD_QUERY},
-#line 16 "src/commands.gperf"
+#line 26 "src/commands.gperf"
       {"REPORT",CMD_REPORT},
       {""},
-#line 14 "src/commands.gperf"
+#line 24 "src/commands.gperf"
       {"CHECKOUT",CMD_CHECKOUT},
-#line 19 "src/commands.gperf"
+#line 29 "src/commands.gperf"
       {"QUIT",CMD_QUIT},
-#line 10 "src/commands.gperf"
+#line 20 "src/commands.gperf"
       {"PRICE",CMD_PRICE},
-#line 9 "src/commands.gperf"
+#line 19 "src/commands.gperf"
       {"IMPORT",CMD_IMPORT},
       {""},
-#line 13 "src/commands.gperf"
+#line 23 "src/commands.gperf"
       {"ADD",CMD_ADD},
-#line 17 "src/commands.gperf"
+#line 27 "src/commands.gperf"
       {"SAVE",CMD_SAVE},
-#line 11 "src/commands.gperf"
+#line 21 "src/commands.gperf"
       {"PROMO",CMD_PROMO},
       {""}, {""}, {""},
-#line 18 "src/commands.gperf"
+#line 28 "src/commands.gperf"
       {"LOAD",CMD_LOAD}
     };
 #if (defined __GNUC__ && __GNUC__ + (__GNUC_MINOR__ >= 6) > 4) || (defined __clang__ && __clang_major__ >= 3)
