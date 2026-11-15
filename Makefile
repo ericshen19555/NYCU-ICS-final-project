@@ -11,18 +11,29 @@
 # every project on Linux with exactly this command.
 # The command line under "inventory:" must start with a TAB, not with spaces.
 
+TEST_LIBS = -lcriterion
+
 GPERF_SRC = src/command_hash/commands.gperf
 HASH_HEADER = src/command_hash/command_hash.h
 
 CC     = gcc
 CFLAGS = -std=c11 -Wall -Wextra -Isrc
-SRCS   = src/main.c
-HDRS   = src/global.h $(HASH_HEADER)
+MAIN   = src/main.c
+SRCS   = $(shell find src -name "*.c")
+HDRS   = $(shell find src -name "*.h")
 TARGET = inventory
+
+TEST_SRCS   = $(wildcard unit_test/test_*.c)
+TEST_TARGET = run_tests
 
 all: $(TARGET)
 $(TARGET): $(SRCS) $(HDRS)
 	$(CC) $(CFLAGS) $(SRCS) -o $(TARGET) -lm
+
+$(TEST_TARGET): $(TEST_SRCS) $(SRCS) $(HDRS)
+	$(CC) $(CFLAGS) $(TEST_SRCS) $(filter-out $(MAIN), $(SRCS)) -o $(TEST_TARGET) -lm $(TEST_LIBS)
+test: $(TEST_TARGET)
+	./$(TEST_TARGET) --verbose
 
 $(HASH_HEADER): $(GPERF_SRC)
 	gperf -t -N lookup_command $(GPERF_SRC) > $(HASH_HEADER)
@@ -30,6 +41,6 @@ gen_hash:
 	$(MAKE) -B $(HASH_HEADER)
 
 clean:
-	rm -f $(TARGET)
+	rm -f $(TARGET) $(TEST_TARGET)
 
-.PHONY: all clean gen_hash
+.PHONY: all clean gen_hash test
