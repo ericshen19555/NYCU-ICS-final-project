@@ -1,5 +1,5 @@
 /* ANSI-C code produced by gperf version 3.3 */
-/* Command-line: gperf -t -N lookup_command src/commands.gperf  */
+/* Command-line: gperf -t -N lookup_command src/command_hash/commands.gperf  */
 /* Computed positions: -k'1,3' */
 
 #if !((' ' == 32) && ('!' == 33) && ('"' == 34) && ('#' == 35) \
@@ -29,7 +29,7 @@
 #error "gperf generated tables don't work with this execution character set. Please report a bug to <bug-gperf@gnu.org>."
 #endif
 
-#line 1 "src/commands.gperf"
+#line 1 "src/command_hash/commands.gperf"
 
 enum CommandId {
     CMD_IMPORT, 
@@ -44,7 +44,7 @@ enum CommandId {
     CMD_LOAD, 
     CMD_QUIT
 };
-#line 17 "src/commands.gperf"
+#line 17 "src/command_hash/commands.gperf"
 struct Command { const char *name; enum CommandId id; };
 
 #define TOTAL_KEYWORDS 11
@@ -106,30 +106,30 @@ lookup_command (register const char *str, register size_t len)
   static struct Command wordlist[] =
     {
       {""}, {""}, {""}, {""},
-#line 22 "src/commands.gperf"
+#line 22 "src/command_hash/commands.gperf"
       {"CART",CMD_CART},
-#line 25 "src/commands.gperf"
+#line 25 "src/command_hash/commands.gperf"
       {"QUERY",CMD_QUERY},
-#line 26 "src/commands.gperf"
+#line 26 "src/command_hash/commands.gperf"
       {"REPORT",CMD_REPORT},
       {""},
-#line 24 "src/commands.gperf"
+#line 24 "src/command_hash/commands.gperf"
       {"CHECKOUT",CMD_CHECKOUT},
-#line 29 "src/commands.gperf"
+#line 29 "src/command_hash/commands.gperf"
       {"QUIT",CMD_QUIT},
-#line 20 "src/commands.gperf"
+#line 20 "src/command_hash/commands.gperf"
       {"PRICE",CMD_PRICE},
-#line 19 "src/commands.gperf"
+#line 19 "src/command_hash/commands.gperf"
       {"IMPORT",CMD_IMPORT},
       {""},
-#line 23 "src/commands.gperf"
+#line 23 "src/command_hash/commands.gperf"
       {"ADD",CMD_ADD},
-#line 27 "src/commands.gperf"
+#line 27 "src/command_hash/commands.gperf"
       {"SAVE",CMD_SAVE},
-#line 21 "src/commands.gperf"
+#line 21 "src/command_hash/commands.gperf"
       {"PROMO",CMD_PROMO},
       {""}, {""}, {""},
-#line 28 "src/commands.gperf"
+#line 28 "src/command_hash/commands.gperf"
       {"LOAD",CMD_LOAD}
     };
 #if (defined __GNUC__ && __GNUC__ + (__GNUC_MINOR__ >= 6) > 4) || (defined __clang__ && __clang_major__ >= 3)

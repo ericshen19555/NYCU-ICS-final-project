@@ -11,22 +11,24 @@
 # every project on Linux with exactly this command.
 # The command line under "inventory:" must start with a TAB, not with spaces.
 
-GPERF_SRC = src/commands.gperf
-HASH_HEADER = src/command_hash.h
+GPERF_SRC = src/command_hash/commands.gperf
+HASH_HEADER = src/command_hash/command_hash.h
 
 CC     = gcc
-CFLAGS = -std=c11 -Wall -Wextra
+CFLAGS = -std=c11 -Wall -Wextra -Isrc
 SRCS   = src/main.c
 HDRS   = src/global.h $(HASH_HEADER)
 TARGET = inventory
 
-gen_hash: $(GPERF_SRC)
-	gperf -t -N lookup_command $(GPERF_SRC) > $(HASH_HEADER)
-
+all: $(TARGET)
 $(TARGET): $(SRCS) $(HDRS)
 	$(CC) $(CFLAGS) $(SRCS) -o $(TARGET) -lm
+
+gen_hash: $(HASH_HEADER)
+$(HASH_HEADER): $(GPERF_SRC)
+	gperf -t -N lookup_command $(GPERF_SRC) > $(HASH_HEADER)
 
 clean:
 	rm -f $(TARGET)
 
-.PHONY: all $(TARGET) clean gen_hash
+.PHONY: all clean gen_hash
