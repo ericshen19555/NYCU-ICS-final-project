@@ -24,9 +24,10 @@ all: $(TARGET)
 $(TARGET): $(SRCS) $(HDRS)
 	$(CC) $(CFLAGS) $(SRCS) -o $(TARGET) -lm
 
-gen_hash: $(HASH_HEADER)
 $(HASH_HEADER): $(GPERF_SRC)
 	gperf -t -N lookup_command $(GPERF_SRC) > $(HASH_HEADER)
+gen_hash:
+	$(MAKE) -B $(HASH_HEADER)
 
 clean:
 	rm -f $(TARGET)
