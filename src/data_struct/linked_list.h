@@ -7,9 +7,9 @@ typedef void (*ListFreeFn)(void *data);
 struct ListNode;
 struct List;
 
-struct ListNode *node_next(const struct ListNode *node);
-struct ListNode *node_prev(const struct ListNode *node);
-void *node_data(const struct ListNode *node);
+struct ListNode *list_node_next(const struct ListNode *node);
+struct ListNode *list_node_prev(const struct ListNode *node);
+void *list_node_data(const struct ListNode *node);
 
 struct List *init_list(size_t elem_size, ListFreeFn free_fn);
 bool list_empty(const struct List *lst);

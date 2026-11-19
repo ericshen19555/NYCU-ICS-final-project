@@ -82,7 +82,7 @@ Test(linked_list, pop_front_back) {
     cr_assert_eq(*(int *)list_back(lst), b);
 
     struct ListNode *front_after_pop = list_pop_front(lst);
-    cr_assert_eq(*(int *)node_data(front_after_pop), b);
+    cr_assert_eq(*(int *)list_node_data(front_after_pop), b);
     cr_assert_not(list_empty(lst));
     cr_assert_eq(list_size(lst), 1);
     cr_assert_eq(*(int *)list_front(lst), b);
@@ -98,14 +98,14 @@ Test(linked_list, insert) {
     list_push_back(lst, &a);
     list_push_back(lst, &c);
 
-    struct ListNode *node = list_insert(lst, node_prev(list_end(lst)), &b);
+    struct ListNode *node = list_insert(lst, list_node_prev(list_end(lst)), &b);
     cr_assert_not_null(node);
     cr_assert_eq(list_size(lst), 3);
-    cr_assert_eq(*(int *)node_data(node), b);
-    cr_assert_eq(node_prev(node), list_begin(lst));
-    cr_assert_eq(*(int *)node_data(node_prev(node)), a);
-    cr_assert_eq(node_next(node), node_prev(list_end(lst)));
-    cr_assert_eq(*(int *)node_data(node_next(node)), c);
+    cr_assert_eq(*(int *)list_node_data(node), b);
+    cr_assert_eq(list_node_prev(node), list_begin(lst));
+    cr_assert_eq(*(int *)list_node_data(list_node_prev(node)), a);
+    cr_assert_eq(list_node_next(node), list_node_prev(list_end(lst)));
+    cr_assert_eq(*(int *)list_node_data(list_node_next(node)), c);
 }
 
 Test(linked_list, erase) {
@@ -114,13 +114,13 @@ Test(linked_list, erase) {
     list_push_back(lst, &b);
     list_push_back(lst, &c);
 
-    struct ListNode *node = node_next(list_begin(lst));
-    cr_assert_eq(*(int *)node_data(node), b);
+    struct ListNode *node = list_node_next(list_begin(lst));
+    cr_assert_eq(*(int *)list_node_data(node), b);
     struct ListNode *next_node = list_erase(lst, node);
     cr_assert_eq(list_size(lst), 2);
-    cr_assert_eq(*(int *)node_data(next_node), c);
-    cr_assert_eq(node_prev(next_node), list_begin(lst));
-    cr_assert_eq(*(int *)node_data(node_prev(next_node)), a);
+    cr_assert_eq(*(int *)list_node_data(next_node), c);
+    cr_assert_eq(list_node_prev(next_node), list_begin(lst));
+    cr_assert_eq(*(int *)list_node_data(list_node_prev(next_node)), a);
 }
 
 Test(linked_list, detach) {
@@ -129,31 +129,31 @@ Test(linked_list, detach) {
     list_push_back(lst, &b);
     list_push_back(lst, &c);
 
-    struct ListNode *node = node_next(list_begin(lst));
-    cr_assert_eq(*(int *)node_data(node), b);
+    struct ListNode *node = list_node_next(list_begin(lst));
+    cr_assert_eq(*(int *)list_node_data(node), b);
     struct ListNode *next_node = list_detach(lst, node);
     cr_assert_eq(list_size(lst), 2);
-    cr_assert_eq(*(int *)node_data(next_node), c);
-    cr_assert_eq(node_prev(next_node), list_begin(lst));
-    cr_assert_eq(node_next(list_begin(lst)), next_node);
+    cr_assert_eq(*(int *)list_node_data(next_node), c);
+    cr_assert_eq(list_node_prev(next_node), list_begin(lst));
+    cr_assert_eq(list_node_next(list_begin(lst)), next_node);
 }
 
 Test(linked_list, emplace) {
     struct ListNode *nb = list_emplace_back(lst);
     cr_assert_not_null(nb);
-    *(int *)node_data(nb) = 30;
+    *(int *)list_node_data(nb) = 30;
 
     struct ListNode *na = list_emplace_front(lst);
     cr_assert_not_null(na);
-    *(int *)node_data(na) = 10;
+    *(int *)list_node_data(na) = 10;
 
     struct ListNode *nm = list_emplace(lst, nb);
     cr_assert_not_null(nm);
-    *(int *)node_data(nm) = 20;
+    *(int *)list_node_data(nm) = 20;
 
     cr_assert_eq(list_size(lst), 3);
     cr_assert_eq(*(int *)list_front(lst), 10);
-    cr_assert_eq(*(int *)node_data(node_next(list_begin(lst))), 20);
+    cr_assert_eq(*(int *)list_node_data(list_node_next(list_begin(lst))), 20);
     cr_assert_eq(*(int *)list_back(lst), 30);
 }
 
@@ -219,7 +219,7 @@ Test(linked_list_ptr, insert_erase_detach) {
     list_push_back(lst, &a);
     list_push_back(lst, &c);
 
-    struct ListNode *node_b = list_insert(lst, node_prev(list_end(lst)), &b);
+    struct ListNode *node_b = list_insert(lst, list_node_prev(list_end(lst)), &b);
     cr_assert_not_null(node_b);
     list_push_back(lst, &d);
     cr_assert_eq(list_size(lst), 4);
@@ -227,13 +227,13 @@ Test(linked_list_ptr, insert_erase_detach) {
     /* Erase calls free_int_ptr on b */
     struct ListNode *node_c = list_erase(lst, node_b);
     cr_assert_eq(list_size(lst), 3);
-    cr_assert_eq(**(int **)node_data(node_c), 30);
+    cr_assert_eq(**(int **)list_node_data(node_c), 30);
 
     /* Detach must NOT call free_int_ptr on c */
-    int *detached_c = *(int **)node_data(node_c);
+    int *detached_c = *(int **)list_node_data(node_c);
     struct ListNode *node_d = list_detach(lst, node_c);
     cr_assert_eq(list_size(lst), 2);
-    cr_assert_eq(**(int **)node_data(node_d), 40);
+    cr_assert_eq(**(int **)list_node_data(node_d), 40);
     cr_assert_eq(*detached_c, 30);
     free(detached_c);
 
@@ -245,18 +245,18 @@ Test(linked_list_ptr, insert_erase_detach) {
 Test(linked_list_ptr, emplace) {
     struct ListNode *n_back = list_emplace_back(lst);
     cr_assert_not_null(n_back);
-    *(int **)node_data(n_back) = int_ptr(300);
+    *(int **)list_node_data(n_back) = int_ptr(300);
 
     struct ListNode *n_front = list_emplace_front(lst);
     cr_assert_not_null(n_front);
-    *(int **)node_data(n_front) = int_ptr(100);
+    *(int **)list_node_data(n_front) = int_ptr(100);
 
     struct ListNode *n_mid = list_emplace(lst, n_back);
     cr_assert_not_null(n_mid);
-    *(int **)node_data(n_mid) = int_ptr(200);
+    *(int **)list_node_data(n_mid) = int_ptr(200);
 
     cr_assert_eq(list_size(lst), 3);
     cr_assert_eq(**(int **)list_front(lst), 100);
-    cr_assert_eq(**(int **)node_data(node_next(list_begin(lst))), 200);
+    cr_assert_eq(**(int **)list_node_data(list_node_next(list_begin(lst))), 200);
     cr_assert_eq(**(int **)list_back(lst), 300);
 }

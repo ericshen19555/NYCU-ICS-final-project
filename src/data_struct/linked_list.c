@@ -22,17 +22,17 @@ static struct ListNode *new_list_node(size_t _elem_size) {
     return node;
 }
 
-struct ListNode *node_next(const struct ListNode *node) {
+struct ListNode *list_node_next(const struct ListNode *node) {
     assert(node != NULL);
     return node->next;
 }
 
-struct ListNode *node_prev(const struct ListNode *node) {
+struct ListNode *list_node_prev(const struct ListNode *node) {
     assert(node != NULL);
     return node->prev;
 }
 
-void *node_data(const struct ListNode *node) {
+void *list_node_data(const struct ListNode *node) {
     assert(node != NULL);
     return (void *)node->data;
 }
@@ -78,25 +78,25 @@ struct ListNode *list_end(const struct List *lst) {
 
 void *list_front(const struct List *lst) {
     assert(!list_empty(lst));
-    return node_data(list_begin(lst));
+    return list_node_data(list_begin(lst));
 }
 
 void *list_back(const struct List *lst) {
     assert(!list_empty(lst));
-    return node_data(node_prev(list_end(lst)));
+    return list_node_data(list_node_prev(list_end(lst)));
 }
 
 static void list_link(struct ListNode *node, struct ListNode *next_node) {
     node->next = next_node;
-    node->prev = node_prev(next_node);
-    node_prev(next_node)->next = node;
+    node->prev = list_node_prev(next_node);
+    list_node_prev(next_node)->next = node;
     next_node->prev = node;
 }
 
 static struct ListNode *list_unlink(struct ListNode *node) {
-    node_prev(node)->next = node_next(node);
-    node_next(node)->prev = node_prev(node);
-    return node_next(node);
+    list_node_prev(node)->next = list_node_next(node);
+    list_node_next(node)->prev = list_node_prev(node);
+    return list_node_next(node);
 }
 
 struct ListNode *list_insert(struct List *lst, struct ListNode *next_node, const void *data) {
@@ -106,7 +106,7 @@ struct ListNode *list_insert(struct List *lst, struct ListNode *next_node, const
     struct ListNode *new_node = new_list_node(lst->_elem_size);
     if (new_node == NULL) return NULL;
     ++lst->_size;
-    memcpy(node_data(new_node), data, lst->_elem_size);
+    memcpy(list_node_data(new_node), data, lst->_elem_size);
     list_link(new_node, next_node);
     return new_node;
 }
@@ -162,7 +162,7 @@ struct ListNode *list_pop_front(struct List *lst) {
 }
 
 struct ListNode *list_pop_back(struct List *lst) {
-    return list_erase(lst, node_prev(list_end(lst)));
+    return list_erase(lst, list_node_prev(list_end(lst)));
 }
 
 void list_clear(struct List *lst) {
