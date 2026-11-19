@@ -3,7 +3,7 @@
 
 #define PARSE_ARG(x) \
     char *x = strtok_r(NULL, SPACES, &tok_state); \
-    if (NULL_then_fuck(x, FUCK_ARGUMENT)) return FUCK;
+    if (NULL_then_fuck(x, FUCK_INPUT_ARGUMENT)) return FUCK;
 
 typedef enum {
     OK, FUCK, QUIT
@@ -25,13 +25,13 @@ Result commands_handler() {
     input_line[strcspn(input_line, "\n")] = '\0';  // remove `\n` from idiot `fgets`
     char *tok_state = NULL;
     char *command = strtok_r(input_line, SPACES, &tok_state);
-    if (NULL_then_fuck(command, FUCK_INPUTED_LINE)) return FUCK;
+    if (NULL_then_fuck(command, FUCK_INPUT_LINE)) return FUCK;
     struct Command *res = lookup_command(command, strlen(command));
-    if (NULL_then_fuck(res, FUCK_COMMAND)) return FUCK;
+    if (NULL_then_fuck(res, FUCK_INPUT_COMMAND)) return FUCK;
     switch (res->id) {
         case CMD_IMPORT: {
             char *file = tok_state; tok_state = NULL;
-            if (NULL_then_fuck(file, FUCK_ARGUMENT)) return FUCK;
+            if (NULL_then_fuck(file, FUCK_INPUT_ARGUMENT)) return FUCK;
             // TODO: IMPORT
             printf("OK IMPORT ");
             break;
@@ -75,14 +75,14 @@ Result commands_handler() {
         }
         case CMD_SAVE: {
             char *file = tok_state; tok_state = NULL;
-            if (NULL_then_fuck(file, FUCK_ARGUMENT)) return FUCK;
+            if (NULL_then_fuck(file, FUCK_INPUT_ARGUMENT)) return FUCK;
             // TODO: SAVE
             puts("OK SAVE");
             break;
         }
         case CMD_LOAD: {
             char *file = tok_state; tok_state = NULL;
-            if (NULL_then_fuck(file, FUCK_ARGUMENT)) return FUCK;
+            if (NULL_then_fuck(file, FUCK_INPUT_ARGUMENT)) return FUCK;
             // TODO: LOAD
             puts("OK LOAD");
             break;
@@ -91,11 +91,11 @@ Result commands_handler() {
             puts("BYE");
             return QUIT;
         default:
-            FUCKING(FUCK_COMMAND);
+            FUCKING(FUCK_INPUT_COMMAND);
             return FUCK;
     }
     if (tok_state != NULL) {
-        FUCKING(FUCK_ARGUMENT);
+        FUCKING(FUCK_INPUT_ARGUMENT);
         return FUCK;
     }
     return OK;

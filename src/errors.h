@@ -1,10 +1,23 @@
 #pragma once
-#define FUCK_PREFIX          "[FUCKED UP] "
-#define FUCK_READING_LINE    "fucked when reading a line.\n"
-#define FUCK_INPUTED_LINE    "the inputed line was fucked.\n"
-#define FUCK_COMMAND         "the inputed command was fucked.\n"
-#define FUCK_ARGUMENT        "the inputed argument was fucked.\n"
-#define FUCK_FILE            "fucked when fucking a file.\n"
+
+// unexpected errors = fucked up
+#define FUCK_PREFIX         "[FUCKED UP] "
+#define FUCK_READING_LINE   "fucked when reading a line."
+#define FUCK_INPUT_LINE     "the input line was fucked."
+#define FUCK_INPUT_COMMAND  "the input command was fucked."
+#define FUCK_INPUT_ARGUMENT "the input argument was fucked."
+#define FUCK_FILE           "fucked when fucking a file."
 
 #define FUCKING(msg) \
     fprintf(stderr, FUCK_PREFIX "%s (at %s:%d)\n", msg, __FILE_NAME__, __LINE__)
+
+// expected errors
+#define ERR_PREFIX          "ERR "
+#define ERR_NO_PRODUCT      "NO_PRODUCT"
+#define ERR_NO_CART         "NO_CART"
+#define ERR_NO_PRICE        "NO_PRICE"
+#define ERR_INSUFFICIENT    "INSUFFICIENT"
+#define ERR_FILE_OPEN       "FILE_OPEN"
+
+#define ERRING(msg) \
+    fprintf(stdout, ERR_PREFIX "%s\n", msg)
