@@ -43,7 +43,7 @@ static void free_list_node(struct ListNode *node, ListFreeFn free_fn) {
     free(node);
 }
 
-struct List *init_list(size_t elem_size, ListFreeFn free_fn) {
+struct List *new_list(size_t elem_size, ListFreeFn free_fn) {
     struct List *lst = malloc(sizeof(struct List));
     if (lst == NULL) return NULL;
     lst->_sentinel = (struct ListNode){

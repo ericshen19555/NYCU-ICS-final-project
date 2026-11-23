@@ -10,7 +10,7 @@
 static struct List *lst = NULL;
 
 void setup(void) {
-    lst = init_list(sizeof(int), NULL);
+    lst = new_list(sizeof(int), NULL);
     cr_assert_not_null(lst);
 }
 
@@ -19,7 +19,7 @@ void free_int_ptr(void *p) {
 }
 
 void setup_ptr(void) {
-    lst = init_list(sizeof(int *), free_int_ptr);
+    lst = new_list(sizeof(int *), free_int_ptr);
     cr_assert_not_null(lst);
 }
 
@@ -37,7 +37,7 @@ static int *int_ptr(int v) {
 TestSuite(linked_list, .init = setup, .fini = teardown);
 TestSuite(linked_list_ptr, .init = setup_ptr, .fini = teardown);
 
-Test(linked_list, init_empty) {
+Test(linked_list, new_empty) {
     cr_assert(list_empty(lst));
     cr_assert_eq(list_size(lst), 0);
     cr_assert_eq(list_begin(lst), list_end(lst));

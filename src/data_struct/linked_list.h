@@ -11,7 +11,7 @@ struct ListNode *list_node_next(const struct ListNode *node);
 struct ListNode *list_node_prev(const struct ListNode *node);
 void *list_node_data(const struct ListNode *node);
 
-struct List *init_list(size_t elem_size, ListFreeFn free_fn);
+struct List *new_list(size_t elem_size, ListFreeFn free_fn);
 bool list_empty(const struct List *lst);
 size_t list_size(const struct List *lst);
 
