@@ -261,4 +261,137 @@ Test(linked_list_ptr, emplace) {
     cr_assert_eq(**(int **)list_back(lst), 300);
 }
 
-// TODO: test list_splice
+Test(linked_list, splice_cross_list) {
+    struct List *src = new_list(sizeof(int), NULL);
+    cr_assert_not_null(src);
+
+    int a = 10, b = 20, c = 30, d = 40;
+    list_push_back(src, &a);
+    list_push_back(src, &b);
+    list_push_back(src, &c);
+    list_push_back(src, &d);
+
+    /* Splice into empty dst (src middle -> dst end) */
+    struct ListNode *nb = list_node_next(list_begin(src));
+    list_splice(lst, list_end(lst), src, nb);
+    cr_assert_eq(list_size(lst), 1);
+    cr_assert_eq(list_size(src), 3);
+    cr_assert_eq(*(int *)list_front(lst), 20);
+    cr_assert_eq(*(int *)list_back(lst), 20);
+
+    /* Splice src front -> dst front */
+    list_splice(lst, list_begin(lst), src, list_begin(src));
+    cr_assert_eq(list_size(lst), 2);
+    cr_assert_eq(list_size(src), 2);
+    cr_assert_eq(*(int *)list_front(lst), 10);
+    cr_assert_eq(*(int *)list_back(lst), 20);
+
+    /* Splice src back -> dst back */
+    list_splice(lst, list_end(lst), src, list_node_prev(list_end(src)));
+    cr_assert_eq(list_size(lst), 3);
+    cr_assert_eq(list_size(src), 1);
+    cr_assert_eq(*(int *)list_back(lst), 40);
+
+    /* Splice last remaining element from src -> dst middle (leaving src empty) */
+    struct ListNode *n40 = list_node_prev(list_end(lst));
+    list_splice(lst, n40, src, list_begin(src));
+    cr_assert(list_empty(src));
+    cr_assert_eq(list_size(src), 0);
+    cr_assert_eq(list_begin(src), list_end(src));
+    cr_assert_eq(list_size(lst), 4);
+
+    int expected[] = {10, 20, 30, 40};
+    struct ListNode *cur = list_begin(lst);
+    for (size_t i = 0; i < 4; ++i) {
+        cr_assert_neq(cur, list_end(lst));
+        cr_assert_eq(*(int *)list_node_data(cur), expected[i]);
+        cur = list_node_next(cur);
+    }
+    cr_assert_eq(cur, list_end(lst));
+
+    free_list(src);
+}
+
+Test(linked_list, splice_same_list) {
+    int a = 1, b = 2, c = 3, d = 4;
+    struct ListNode *n1 = list_push_back(lst, &a);
+    struct ListNode *n2 = list_push_back(lst, &b);
+    struct ListNode *n3 = list_push_back(lst, &c);
+    struct ListNode *n4 = list_push_back(lst, &d);
+
+    /* No-op: node == next_node */
+    list_splice(lst, n2, lst, n2);
+    cr_assert_eq(list_size(lst), 4);
+    cr_assert_eq(list_node_next(n1), n2);
+
+    /* No-op: node already immediately precedes next_node */
+    list_splice(lst, n3, lst, n2);
+    cr_assert_eq(list_size(lst), 4);
+    cr_assert_eq(list_node_next(n2), n3);
+
+    /* Move front to back: [1, 2, 3, 4] -> [2, 3, 4, 1] */
+    list_splice(lst, list_end(lst), lst, n1);
+    cr_assert_eq(*(int *)list_front(lst), 2);
+    cr_assert_eq(*(int *)list_back(lst), 1);
+
+    /* Move back to front: [2, 3, 4, 1] -> [1, 2, 3, 4] */
+    list_splice(lst, list_begin(lst), lst, n1);
+    cr_assert_eq(*(int *)list_front(lst), 1);
+    cr_assert_eq(*(int *)list_back(lst), 4);
+
+    /* Move middle backward: [1, 2, 3, 4] -> [1, 3, 2, 4] */
+    list_splice(lst, n2, lst, n3);
+    cr_assert_eq(list_node_next(n1), n3);
+    cr_assert_eq(list_node_next(n3), n2);
+    cr_assert_eq(list_node_next(n2), n4);
+    cr_assert_eq(list_size(lst), 4);
+}
+
+Test(linked_list_ptr, splice_ownership) {
+    struct List *src = new_list(sizeof(int *), free_int_ptr);
+    cr_assert_not_null(src);
+
+    int *a = int_ptr(100), *b = int_ptr(200), *c = int_ptr(300);
+    list_push_back(src, &a);
+    list_push_back(src, &b);
+    list_push_back(lst, &c);
+
+    list_splice(lst, list_begin(lst), src, list_begin(src));
+    list_splice(lst, list_end(lst), src, list_begin(src));
+
+    /* Freeing empty src must not free spliced elements now owned by lst */
+    free_list(src);
+
+    cr_assert_eq(list_size(lst), 3);
+    cr_assert_eq(**(int **)list_front(lst), 100);
+    cr_assert_eq(**(int **)list_node_data(list_node_next(list_begin(lst))), 300);
+    cr_assert_eq(**(int **)list_back(lst), 200);
+}
+
+Test(linked_list, boundary_operations) {
+    int a = 1, b = 2, c = 3, d = 4;
+
+    /* Single-element pop_front -> empty */
+    list_push_back(lst, &a);
+    cr_assert_eq(list_pop_front(lst), list_end(lst));
+    cr_assert(list_empty(lst));
+    cr_assert_eq(list_size(lst), 0);
+
+    /* Single-element pop_back -> empty */
+    list_push_front(lst, &b);
+    cr_assert_eq(list_pop_back(lst), list_end(lst));
+    cr_assert(list_empty(lst));
+    cr_assert_eq(list_size(lst), 0);
+
+    /* Single-element erase -> empty */
+    struct ListNode *nc = list_push_back(lst, &c);
+    cr_assert_eq(list_erase(lst, nc), list_end(lst));
+    cr_assert(list_empty(lst));
+    cr_assert_eq(list_size(lst), 0);
+
+    /* Single-element detach -> empty */
+    struct ListNode *nd = list_push_front(lst, &d);
+    cr_assert_eq(list_detach(lst, nd), list_end(lst));
+    cr_assert(list_empty(lst));
+    cr_assert_eq(list_size(lst), 0);
+}
