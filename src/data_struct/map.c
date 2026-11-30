@@ -84,15 +84,14 @@ size_t map_capacity(const struct Map *mp) {
     return mp->_shift == 64 ? 0 : ((size_t)1 << (64 - mp->_shift));
 }
 
-static size_t min_cap(size_t cap) {  // min 2^k >= cap * 4/3
-    size_t pw2 = (size_t)2 << (63 - __builtin_clzll(cap | 1));  // min bucket num = 2
-    return pw2 << (cap > (pw2 - (pw2 >> 2)));
+static size_t min_cap(size_t size) {  // min 2^k >= size * 4/3
+    size_t pw2 = (size_t)2 << (63 - __builtin_clzll(size | 1));  // min bucket num = 2
+    return pw2 << (size > (pw2 - (pw2 >> 2)));
 }
 
-bool map_reserve(struct Map *mp, size_t new_cap) {
+bool map_reserve(struct Map *mp, size_t size) {
     assert(mp != NULL);
-    if (new_cap < map_capacity(mp)) new_cap = map_capacity(mp);
-    return map_rehash(mp, new_cap);
+    return size <= map_size(mp) || map_rehash(mp, size);
 }
 
 struct MapEntry *map_begin(const struct Map *mp) {
@@ -278,21 +277,22 @@ void free_map(struct Map *mp) {
     free(mp);
 }
 
-bool map_rehash(struct Map *mp, size_t new_cap) {
+bool map_rehash(struct Map *mp, size_t size) {
     assert(mp != NULL);
 
     struct List *old_lst = mp->_lst;
     struct ListNode **old_buckets = mp->_buckets;
     size_t old_shift = mp->_shift;
 
-    if (new_cap < map_size(mp)) new_cap = map_size(mp);
-    new_cap = min_cap(new_cap);
-    uint8_t new_shift = 64 - __builtin_ctzll(new_cap);
+    if (size < map_size(mp)) size = map_size(mp);
+    size_t cap = min_cap(size);
+    uint8_t new_shift = 64 - __builtin_ctzll(cap);
+    if (new_shift == old_shift) return true;
     size_t entry_size = mp->_val_offset + mp->_val_size;
 
     mp->_shift = new_shift;
     mp->_lst = new_list(entry_size, NULL);
-    mp->_buckets = calloc(new_cap, sizeof(struct ListNode *));
+    mp->_buckets = calloc(cap, sizeof(struct ListNode *));
     if (mp->_lst == NULL || mp->_buckets == NULL) goto cleanup;
     free(old_buckets);
 

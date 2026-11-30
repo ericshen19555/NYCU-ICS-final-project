@@ -15,8 +15,8 @@ struct Map *new_map(size_t key_size, size_t val_size, MapHashFn hash_fn, MapEqua
 bool map_empty(const struct Map *mp);
 size_t map_size(const struct Map *mp);
 size_t map_capacity(const struct Map *mp);
-bool map_rehash(struct Map *mp, size_t new_cap);
-bool map_reserve(struct Map *mp, size_t new_cap);
+bool map_rehash(struct Map *mp, size_t size);
+bool map_reserve(struct Map *mp, size_t size);
 
 struct MapEntry *map_begin(const struct Map *mp);
 struct MapEntry *map_end(const struct Map *mp);
