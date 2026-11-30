@@ -128,7 +128,8 @@ static bool map_find_slot(const struct Map *mp, const void *key, size_t *out_idx
     size_t idx = map_key_bucket_idx(mp, key);
     if (out_idx != NULL) *out_idx = idx;
     const struct ListNode *end = list_end(mp->_lst);
-    const struct ListNode *node = mp->_buckets[idx];
+    // if map is empty, buckets may be NULL (initiallized to NULL)
+    const struct ListNode *node = map_empty(mp) ? NULL : mp->_buckets[idx];
     if (node == NULL) {  // bucket is empty
         if (out_node != NULL) *out_node = (struct ListNode *)end;
         return false;
@@ -170,6 +171,7 @@ static void map_list_node_set_val(struct Map *mp, struct ListNode *node, const v
 }
 
 static struct ListNode *map_insert_node(struct Map *mp, size_t idx, struct ListNode *next_node, const void *key, const void *val) {
+    if (!map_reserve(mp, map_size(mp) + 1)) return NULL;
     struct ListNode *node = list_emplace(mp->_lst, next_node);
     if (node == NULL) return NULL;
     if (mp->_buckets[idx] == NULL) mp->_buckets[idx] = node;
