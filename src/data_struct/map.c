@@ -127,7 +127,7 @@ static bool map_find_slot(const struct Map *mp, const void *key, size_t *out_idx
     size_t idx = map_key_bucket_idx(mp, key);
     if (out_idx != NULL) *out_idx = idx;
     const struct ListNode *end = list_end(mp->_lst);
-    // if map is empty, buckets may be NULL (initiallized to NULL)
+    // if map is empty, buckets may be NULL (initialized to NULL)
     const struct ListNode *node = map_empty(mp) ? NULL : mp->_buckets[idx];
     if (node == NULL) {  // bucket is empty
         if (out_node != NULL) *out_node = (struct ListNode *)end;
