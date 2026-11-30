@@ -141,6 +141,22 @@ struct ListNode *list_detach(struct List *lst, struct ListNode *node) {
     return ret;
 }
 
+void list_splice(struct List *dst, struct ListNode *next_node, struct List *src, struct ListNode *node) {
+    assert(dst != NULL);
+    assert(next_node != NULL);
+    assert(src != NULL);
+    assert(node != NULL);
+    assert(node != list_end(src));
+    assert(src->_elem_size == dst->_elem_size);
+    if (next_node == node || next_node == list_node_next(node)) return;  // rudust
+    if (dst != src) {
+        ++dst->_size;
+        --src->_size;
+    }
+    list_unlink(node);
+    list_link(node, next_node);
+}
+
 struct ListNode *list_push_front(struct List *lst, const void *data) {
     return list_insert(lst, list_begin(lst), data);
 }

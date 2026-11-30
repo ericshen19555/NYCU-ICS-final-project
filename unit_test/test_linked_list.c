@@ -260,3 +260,5 @@ Test(linked_list_ptr, emplace) {
     cr_assert_eq(**(int **)list_node_data(list_node_next(list_begin(lst))), 200);
     cr_assert_eq(**(int **)list_back(lst), 300);
 }
+
+// TODO: test list_splice
