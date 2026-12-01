@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 #include "cart.h"
+#include "product.h"
 #include "valuation.h"
 #include "data_struct/map.h"
 
@@ -123,7 +124,17 @@ static enum Result commands_handler(struct StoreCtx *ctx) {
 }
 
 enum Result command_loop(void) {
-    struct StoreCtx ctx;  // TODO: init
+    struct Map *carts    = new_map(sizeof(char *), sizeof(struct Cart     *), cart_hash_cid,    cart_equal_cid,    NULL, free_cart);
+    struct Map *products = new_map(sizeof(char *), sizeof(struct Products *), product_hash_pid, product_equal_pid, NULL, free_product);
+    if (NULL_then_fuck(carts, FUCK_OOM) || NULL_then_fuck(products, FUCK_OOM)) {
+        free_map(carts);
+        free_map(products);
+        return FUCK;
+    }
+    struct StoreCtx ctx = {
+        .carts    = carts,
+        .products = products
+    };
     enum Result res;
     while (true) {
         res = commands_handler(&ctx);
