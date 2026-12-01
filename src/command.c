@@ -88,7 +88,8 @@ static enum Result commands_handler(struct StoreCtx *ctx) {
         }
         case CMD_QUERY: {
             PARSE_ARG(qid);
-            // TODO: QUERY (product in stock) -> product.h
+            struct Product *product;  // TODO: get from products by qid
+            product_query(product);
             break;
         }
         case CMD_REPORT: {

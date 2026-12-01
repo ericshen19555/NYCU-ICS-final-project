@@ -2,6 +2,7 @@
 #include "product.h"
 #include "valuation.h"
 
+#include <stdio.h>
 #include "hash.h"
 #include "data_struct/linked_list.h"
 
@@ -31,3 +32,5 @@ void product_set_price(struct Product *product, Price price) {
     assert(product != NULL);
     product->price = price;
 }
+
+void product_query(const struct Product *product);  // TODO
