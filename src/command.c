@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 #include "cart.h"
+#include "valuation.h"
 #include "data_struct/map.h"
 
 #define MAX_LINE_LEN 130
@@ -24,12 +25,13 @@ bool NULL_then_fuck(const void *ptr, const char *FUCK_msg) {
 }
 
 struct StoreCtx {  // TODO: feat SAVE, LOAD. extract to `store.h`
-    struct Map *carts;
-    struct Map *products;
-    // ??? batch
+    struct Map *carts;     // Map[cid*, cart*]
+    struct Map *products;  // Map[pid*, product*]
 };
 
 static enum Result commands_handler(struct StoreCtx *ctx) {
+    struct Map *carts = ctx->carts;
+    struct Map *products = ctx->products;
     if (NULL_then_fuck(fgets(input_line, MAX_LINE_LEN, stdin), FUCK_READING_LINE)) return FUCK;
     input_line[strcspn(input_line, "\n")] = '\0';  // remove `\n` from idiot `fgets`
     char *tok_state = NULL;
@@ -41,38 +43,39 @@ static enum Result commands_handler(struct StoreCtx *ctx) {
         case CMD_IMPORT: {
             char *file = tok_state; tok_state = NULL;
             if (NULL_then_fuck(file, FUCK_INPUT_ARGUMENT)) return FUCK;
-            // TODO: IMPORT (from stock) -> get product by id -> ???
+            // TODO: IMPORT (from stock) -> get product by id -> batch.h
             printf("OK IMPORT ");
             break;
         }
         case CMD_PRICE: {
-            PARSE_ARG(pid_str); PARSE_ARG(price_str);
-            // TODO: PRICE (set price) -> get product by id -> ???
-            printf("OK PRICE");
+            PARSE_ARG(pid); PARSE_ARG(price_str);
+            struct Product *product;
+            Price price = price_from_str(price_str);
+            product_set_price(product, price);
             break;
         }
         case CMD_PROMO: {
-            PARSE_ARG(A_str); PARSE_ARG(N_str); PARSE_ARG(B_str); PARSE_ARG(P_str);
+            PARSE_ARG(Aid); PARSE_ARG(N_str); PARSE_ARG(Bid); PARSE_ARG(P_str);
             // TODO: proper convert function definition for N, P
             // TODO: catching error when coverting types
-            struct Product *A = product_from_str(A_str);
+            struct Product *A = NULL;  // TODO: find product by pid
             size_t N = strtoull(N_str, NULL, 10);
-            struct Product *B = product_from_str(B_str);
+            struct Product *B = NULL;  // TODO: find product by pid
             Percent P = strtol(P_str, NULL, 10);
             set_promo(A, N, B, P);
-            puts("OK PROMO");
             break;
         }
         case CMD_CART: {
             PARSE_ARG(cid);
             struct Cart *cart = new_cart(cid);
-            (void)cart;  // store in global context?
+            struct MapEntry *entry = map_assign(carts, cart_id(cart), cart);
+            if (NULL_then_fuck(entry, FUCK_OOM)) return FUCK;
             break;
         }
         case CMD_ADD: {
             PARSE_ARG(cid); PARSE_ARG(pid); PARSE_ARG(qty_str);
             struct Cart *cart = NULL;  // TODO: find cart by cid
-            size_t qty = 0;  // TODO: qty_str -> qty
+            size_t qty = qty_from_str(qty_str);
             cart_add(cart, pid, qty);
             break;
         }
@@ -84,24 +87,24 @@ static enum Result commands_handler(struct StoreCtx *ctx) {
         }
         case CMD_QUERY: {
             PARSE_ARG(qid);
-            // TODO: QUERY (product in stock) -> ???
+            // TODO: QUERY (product in stock) -> product.h
             break;
         }
         case CMD_REPORT: {
-            // TODO: REPORT (money) -> ???
+            report(products);
             break;
         }
         case CMD_SAVE: {
             char *file = tok_state; tok_state = NULL;
             if (NULL_then_fuck(file, FUCK_INPUT_ARGUMENT)) return FUCK;
-            // TODO: SAVE (sys state without cart) -> ???
+            // TODO: SAVE (sys state without cart) -> StoreCtx, `store.h`
             puts("OK SAVE");
             break;
         }
         case CMD_LOAD: {
             char *file = tok_state; tok_state = NULL;
             if (NULL_then_fuck(file, FUCK_INPUT_ARGUMENT)) return FUCK;
-            // TODO: LOAD (sys state without cart) -> ???
+            // TODO: LOAD (sys state without cart) -> StoreCtx, `store.h`
             puts("OK LOAD");
             break;
         }
@@ -120,7 +123,7 @@ static enum Result commands_handler(struct StoreCtx *ctx) {
 }
 
 enum Result command_loop(void) {
-    struct StoreCtx ctx;
+    struct StoreCtx ctx;  // TODO: init
     enum Result res;
     while (true) {
         res = commands_handler(&ctx);
