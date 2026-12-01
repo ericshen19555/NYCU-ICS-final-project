@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 #include "cart.h"
+#include "data_struct/map.h"
 
 #define MAX_LINE_LEN 130
 
@@ -22,7 +23,13 @@ bool NULL_then_fuck(const void *ptr, const char *FUCK_msg) {
     return false;
 }
 
-enum Result commands_handler(void) {
+struct StoreCtx {  // TODO: feat SAVE, LOAD. extract to `store.h`
+    struct Map *carts;
+    struct Map *products;
+    // ??? batch
+};
+
+static enum Result commands_handler(struct StoreCtx *ctx) {
     if (NULL_then_fuck(fgets(input_line, MAX_LINE_LEN, stdin), FUCK_READING_LINE)) return FUCK;
     input_line[strcspn(input_line, "\n")] = '\0';  // remove `\n` from idiot `fgets`
     char *tok_state = NULL;
@@ -110,4 +117,14 @@ enum Result commands_handler(void) {
         return FUCK;
     }
     return OK;
+}
+
+enum Result command_loop(void) {
+    struct StoreCtx ctx;
+    enum Result res;
+    while (true) {
+        res = commands_handler(&ctx);
+        if (res == FUCK || res == QUIT) break;
+    }
+    return res;
 }

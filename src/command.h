@@ -4,4 +4,4 @@ enum Result {
     OK, FUCK, QUIT
 };
 
-enum Result commands_handler(void);
+enum Result command_loop(void);

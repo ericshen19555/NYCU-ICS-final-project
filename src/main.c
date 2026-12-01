@@ -2,10 +2,6 @@
 #include "command.h"
 
 int main(void) {
-    enum Result res;
-    while (true) {
-        res = commands_handler();
-        if (res == FUCK || res == QUIT) break;
-    }
+    enum Result res = command_loop();
     return (res == QUIT) ? 0 : 1;
 }
