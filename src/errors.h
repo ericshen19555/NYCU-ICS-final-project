@@ -1,4 +1,5 @@
 #pragma once
+#include <stdio.h>
 
 // unexpected errors = fucked up
 #define FUCK_PREFIX         "[FUCKED UP] "

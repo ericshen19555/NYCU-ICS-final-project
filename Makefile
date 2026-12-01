@@ -17,7 +17,7 @@ GPERF_SRC = src/command_hash/commands.gperf
 HASH_HEADER = src/command_hash/command_hash.h
 
 CC     = gcc
-CFLAGS = -std=c11 -Wall -Wextra -Isrc
+CFLAGS = -std=c11 -Wall -Wextra -Isrc -D_GNU_SOURCE
 MAIN   = src/main.c
 SRCS   = $(shell find src -name "*.c")
 HDRS   = $(shell find src -name "*.h")
