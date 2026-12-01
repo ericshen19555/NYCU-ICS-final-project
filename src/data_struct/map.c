@@ -18,7 +18,13 @@ struct Map {
     MapFreeFn _key_free_fn, _val_free_fn;
 };
 
-static const void *map_list_node_key(const struct Map *mp, const struct ListNode *node) {
+enum ResizeState {
+    RESIZE_NO_CHANGE,
+    RESIZE_REALLOCATED,
+    RESIZE_OOM
+};
+
+static void *map_list_node_key(const struct Map *mp, const struct ListNode *node) {
     (void)mp;
     return list_node_data(node);
 }
@@ -30,13 +36,13 @@ static void *map_list_node_val(const struct Map *mp, const struct ListNode *node
 const void *map_entry_key(const struct Map *mp, const struct MapEntry *entry) {
     assert(mp != NULL);
     assert(entry != NULL);
-    return map_list_node_key(mp, entry);
+    return map_list_node_key(mp, (const struct ListNode *)entry);
 }
 
 void *map_entry_val(const struct Map *mp, const struct MapEntry *entry) {
     assert(mp != NULL);
     assert(entry != NULL);
-    return map_list_node_val(mp, entry);
+    return map_list_node_val(mp, (const struct ListNode *)entry);
 }
 
 struct Map *new_map(size_t key_size, size_t val_size, MapHashFn hash_fn, MapEqualFn equal_fn, MapFreeFn key_free_fn, MapFreeFn val_free_fn) {
@@ -84,9 +90,87 @@ size_t map_capacity(const struct Map *mp) {
     return mp->_shift == 64 ? 0 : ((size_t)1 << (64 - mp->_shift));
 }
 
+static size_t map_bucket_idx(const struct Map *mp, size_t hash) {
+    size_t idx = hash;
+    idx ^= idx >> 32;
+    idx *= FIB_HASH_64;
+    idx >>= mp->_shift;
+    return idx;
+}
+
+static size_t map_key_bucket_idx(const struct Map *mp, const void *key) {
+    return map_bucket_idx(mp, mp->_hash_fn(key));
+}
+
+static bool map_find_slot(const struct Map *mp, const void *key, size_t *out_idx, struct ListNode **out_node) {
+    if (mp->_buckets == NULL) return false;
+    size_t idx = map_key_bucket_idx(mp, key);
+    if (out_idx != NULL) *out_idx = idx;
+    const struct ListNode *end = list_end(mp->_lst);
+    const struct ListNode *node = map_empty(mp) ? NULL : mp->_buckets[idx];
+    if (node == NULL) {  // bucket is empty
+        if (out_node != NULL) *out_node = (struct ListNode *)end;
+        return false;
+    }
+    while (node != end) {
+        if (map_key_bucket_idx(mp, map_list_node_key(mp, node)) != idx) break;
+        if (mp->_equal_fn(map_list_node_key(mp, node), key)) {
+            if (out_node != NULL) *out_node = (struct ListNode *)node;
+            return true;
+        }
+        node = list_node_next(node);
+    }
+    if (out_node != NULL) *out_node = (struct ListNode *)node;
+    return false;
+}
+
 static size_t min_cap(size_t size) {  // min 2^k >= size * 4/3
     size_t pw2 = (size_t)2 << (63 - __builtin_clzll(size | 1));  // min bucket num = 2
     return pw2 << (size > (pw2 - (pw2 >> 2)));
+}
+
+static enum ResizeState map_resize_internal(struct Map *mp, size_t size) {
+    assert(mp != NULL);
+
+    struct List *old_lst = mp->_lst;
+    struct ListNode **old_buckets = mp->_buckets;
+    size_t old_shift = mp->_shift;
+
+    if (size < map_size(mp)) size = map_size(mp);
+    size_t cap = min_cap(size);
+    uint8_t new_shift = 64 - __builtin_ctzll(cap);
+    if (new_shift == old_shift) return RESIZE_NO_CHANGE;
+    size_t entry_size = mp->_val_offset + mp->_val_size;
+
+    mp->_shift = new_shift;
+    mp->_lst = new_list(entry_size, NULL);
+    mp->_buckets = calloc(cap, sizeof(struct ListNode *));
+    if (mp->_lst == NULL || mp->_buckets == NULL) goto cleanup;
+
+    while (!list_empty(old_lst)) {
+        struct ListNode *node = list_begin(old_lst);
+        size_t idx = 0;
+        struct ListNode *next_node = NULL;
+        assert(!map_contains(mp, map_list_node_key(mp, node)));
+        map_find_slot(mp, map_list_node_key(mp, node), &idx, &next_node);
+        list_splice(mp->_lst, next_node, old_lst, node);
+        if (mp->_buckets[idx] == NULL) mp->_buckets[idx] = node;
+    }
+    free_list(old_lst);
+    free(old_buckets);
+    return RESIZE_REALLOCATED;
+
+cleanup:
+    free_list(mp->_lst);
+    free(mp->_buckets);
+    mp->_shift = old_shift;
+    mp->_lst = old_lst;
+    mp->_buckets = old_buckets;
+    return RESIZE_OOM;
+}
+
+bool map_rehash(struct Map *mp, size_t size) {
+    return map_resize_internal(mp, size) != RESIZE_OOM;
 }
 
 bool map_reserve(struct Map *mp, size_t size) {
@@ -108,41 +192,7 @@ struct MapEntry *map_entry_next(const struct Map *mp, const struct MapEntry *ent
     assert(mp != NULL);
     assert(entry != NULL);
     (void)mp;
-    return (struct MapEntry *)list_node_next(entry);
-}
-
-static size_t map_bucket_idx(const struct Map *mp, size_t hash) {
-    size_t idx = hash;
-    idx ^= idx >> 32;
-    idx *= FIB_HASH_64;
-    idx >>= mp->_shift;
-    return idx;
-}
-
-static size_t map_key_bucket_idx(const struct Map *mp, const void *key) {
-    return map_bucket_idx(mp, mp->_hash_fn(key));
-}
-
-static bool map_find_slot(const struct Map *mp, const void *key, size_t *out_idx, struct ListNode **out_node) {
-    size_t idx = map_key_bucket_idx(mp, key);
-    if (out_idx != NULL) *out_idx = idx;
-    const struct ListNode *end = list_end(mp->_lst);
-    // if map is empty, buckets may be NULL (initialized to NULL)
-    const struct ListNode *node = map_empty(mp) ? NULL : mp->_buckets[idx];
-    if (node == NULL) {  // bucket is empty
-        if (out_node != NULL) *out_node = (struct ListNode *)end;
-        return false;
-    }
-    while (node != end) {
-        if (map_key_bucket_idx(mp, map_list_node_key(mp, node)) != idx) break;
-        if (mp->_equal_fn(map_list_node_key(mp, node), key)) {
-            if (out_node != NULL) *out_node = (struct ListNode *)node;
-            return true;
-        }
-        node = list_node_next(node);
-    }
-    if (out_node != NULL) *out_node = (struct ListNode *)node;
-    return false;
+    return (struct MapEntry *)list_node_next((const struct ListNode *)entry);
 }
 
 struct MapEntry *map_find(const struct Map *mp, const void *key) {
@@ -155,6 +205,24 @@ struct MapEntry *map_find(const struct Map *mp, const void *key) {
 bool map_contains(const struct Map *mp, const void *key) {
     assert(mp != NULL);
     return map_find_slot(mp, key, NULL, NULL);
+}
+
+static void map_free_list_node_key(struct Map *mp, struct ListNode *node) {
+    if (mp->_key_free_fn != NULL) {
+        void *key = map_list_node_key(mp, node);
+        if (key != NULL) {
+            mp->_key_free_fn(key);
+        }
+    }
+}
+
+static void map_free_list_node_val(struct Map *mp, struct ListNode *node) {
+    if (mp->_val_free_fn != NULL) {
+        void *val = map_list_node_val(mp, node);
+        if (val != NULL) {
+            mp->_val_free_fn(val);
+        }
+    }
 }
 
 static void map_list_node_set_key(struct Map *mp, struct ListNode *node, const void *key) {
@@ -170,7 +238,11 @@ static void map_list_node_set_val(struct Map *mp, struct ListNode *node, const v
 }
 
 static struct ListNode *map_insert_node(struct Map *mp, size_t idx, struct ListNode *next_node, const void *key, const void *val) {
-    if (!map_reserve(mp, map_size(mp) + 1)) return NULL;
+    enum ResizeState state = map_resize_internal(mp, map_size(mp) + 1);
+    if (state == RESIZE_OOM) return NULL;
+    if (state == RESIZE_REALLOCATED) {
+        map_find_slot(mp, key, &idx, &next_node);
+    }
     struct ListNode *node = list_emplace(mp->_lst, next_node);
     if (node == NULL) return NULL;
     if (mp->_buckets[idx] == NULL) mp->_buckets[idx] = node;
@@ -194,6 +266,7 @@ struct MapEntry *map_assign(struct Map *mp, const void *key, const void *val) {
     size_t idx = 0;
     struct ListNode *node = NULL;
     if (map_find_slot(mp, key, &idx, &node)) {
+        map_free_list_node_val(mp, node);
         map_list_node_set_val(mp, node, val);
         return (struct MapEntry *)node;
     }
@@ -201,9 +274,8 @@ struct MapEntry *map_assign(struct Map *mp, const void *key, const void *val) {
 }
 
 static void map_free_entry(struct Map *mp, struct ListNode *node) {
-    uint8_t *data = (uint8_t *)list_node_data(node);
-    if (mp->_key_free_fn != NULL) mp->_key_free_fn(data);
-    if (mp->_val_free_fn != NULL) mp->_val_free_fn(data + mp->_val_offset);
+    map_free_list_node_key(mp, node);
+    map_free_list_node_val(mp, node);
 }
 
 static struct ListNode *map_erase_list_node(struct Map *mp, struct ListNode *node) {
@@ -264,7 +336,7 @@ void map_clear(struct Map *mp) {
     assert(mp != NULL);
     if (map_empty(mp)) return;
     map_free_all_entries(mp);
-    clear_list(mp->_lst);
+    list_clear(mp->_lst);
     if (mp->_buckets != NULL) {
         memset(mp->_buckets, 0, sizeof(struct ListNode *) * map_capacity(mp));
     }
@@ -275,43 +347,4 @@ void free_map(struct Map *mp) {
     map_free_list(mp);
     map_free_buckets(mp);
     free(mp);
-}
-
-bool map_rehash(struct Map *mp, size_t size) {
-    assert(mp != NULL);
-
-    struct List *old_lst = mp->_lst;
-    struct ListNode **old_buckets = mp->_buckets;
-    size_t old_shift = mp->_shift;
-
-    if (size < map_size(mp)) size = map_size(mp);
-    size_t cap = min_cap(size);
-    uint8_t new_shift = 64 - __builtin_ctzll(cap);
-    if (new_shift == old_shift) return true;
-    size_t entry_size = mp->_val_offset + mp->_val_size;
-
-    mp->_shift = new_shift;
-    mp->_lst = new_list(entry_size, NULL);
-    mp->_buckets = calloc(cap, sizeof(struct ListNode *));
-    if (mp->_lst == NULL || mp->_buckets == NULL) goto cleanup;
-    free(old_buckets);
-
-    while (!list_empty(old_lst)) {
-        struct ListNode *node = list_begin(old_lst);
-        size_t idx = 0;
-        struct ListNode *next_node = NULL;
-        assert(!map_contains(mp, map_list_node_key(mp, node)));
-        map_find_slot(mp, map_list_node_key(mp, node), &idx, &next_node);
-        list_splice(mp->_lst, next_node, old_lst, node);
-    }
-    free(old_lst);
-    return true;
-
-cleanup:
-    map_free_list(mp);
-    map_free_buckets(mp);
-    mp->_shift = old_shift;
-    mp->_lst = old_lst;
-    mp->_buckets = old_buckets;
-    return false;
 }
