@@ -90,12 +90,12 @@ size_t map_capacity(const struct Map *mp) {
     return mp->_shift == 64 ? 0 : ((size_t)1 << (64 - mp->_shift));
 }
 
-static size_t map_bucket_idx(const struct Map *mp, size_t hash) {
-    size_t idx = hash ^ (size_t)(uintptr_t)mp;
+static size_t map_bucket_idx(const struct Map *mp, uint64_t hash) {
+    uint64_t idx = hash ^ (uint64_t)(uintptr_t)mp;
     idx ^= idx >> 32;
     idx *= FIB_HASH_64;
     idx >>= mp->_shift;
-    return idx;
+    return (size_t)idx;
 }
 
 static size_t map_key_bucket_idx(const struct Map *mp, const void *key) {

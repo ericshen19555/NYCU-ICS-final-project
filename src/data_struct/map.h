@@ -1,7 +1,8 @@
 #pragma once
+#include <stdint.h>
 #include "linked_list.h"
 
-typedef size_t (*MapHashFn)(const void *key);
+typedef uint64_t (*MapHashFn)(const void *key);
 typedef bool (*MapEqualFn)(const void *key1, const void *key2);
 typedef void (*MapFreeFn)(void *data);
 
