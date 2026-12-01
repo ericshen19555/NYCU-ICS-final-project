@@ -1,6 +1,7 @@
 #include "common.h"
 #include "command.h"
 #include "command_hash/command_hash.h"
+#include <stdio.h>
 
 #include "cart.h"
 
@@ -56,24 +57,26 @@ enum Result commands_handler(void) {
             break;
         }
         case CMD_CART: {
-            PARSE_ARG(cid_str);
-            // TODO: CART (create cart) -> cart.c
-            printf("OK CART %d\n", cid_str);
+            PARSE_ARG(cid);
+            struct Cart *cart = new_cart(cid);
+            (void)cart;  // store in global context?
             break;
         }
         case CMD_ADD: {
-            PARSE_ARG(cid_str); PARSE_ARG(pid_str); PARSE_ARG(qty_str);
-            // TODO: ADD (add product * n to cart) -> cart.c
-            printf("OK ADD %d %d %d\n", cid_str, pid_str, qty_str);
+            PARSE_ARG(cid); PARSE_ARG(pid); PARSE_ARG(qty_str);
+            struct Cart *cart = NULL;  // TODO: find cart by cid
+            size_t qty = 0;  // TODO: qty_str -> qty
+            cart_add(cart, pid, qty);
             break;
         }
         case CMD_CHECKOUT: {
-            PARSE_ARG(cid_str);
-            // TODO: CHECKOUT (cart, output receipt) -> cart.c
+            PARSE_ARG(cid);
+            struct Cart *cart = NULL;  // TODO: find cart by cid
+            cart_checkout(cart);
             break;
         }
         case CMD_QUERY: {
-            PARSE_ARG(qid_str);
+            PARSE_ARG(qid);
             // TODO: QUERY (product in stock) -> ???
             break;
         }
