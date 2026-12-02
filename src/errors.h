@@ -9,6 +9,7 @@
 #define FUCK_INPUT_ARGUMENT "the input argument was fucked."
 #define FUCK_FILE           "fucked when fucking a file."
 #define FUCK_OOM            "fucked while panhandling for spare bytes"
+#define FUCK_PROMO_PRODUCT  "can't find the product to fuck during promotion"
 
 #define FUCKING(msg) \
     fprintf(stderr, FUCK_PREFIX "%s (at %s:%d)\n", msg, __FILE_NAME__, __LINE__)

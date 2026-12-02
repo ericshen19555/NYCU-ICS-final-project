@@ -25,10 +25,30 @@ bool NULL_then_fuck(const void *ptr, const char *FUCK_msg) {
     return false;
 }
 
+bool NULL_then_err(const void *ptr, const char *ERR_msg) {
+    if (ptr == NULL) {
+        if (ERR_msg) ERRING(ERR_msg);
+        return true;
+    }
+    return false;
+}
+
 struct StoreCtx {  // TODO: feat SAVE, LOAD. extract to `store.h`
     struct Map *carts;     // Map[cid*, cart*]
     struct Map *products;  // Map[pid*, product*]
 };
+
+struct Product *find_product(struct Map *products, char *pid) {
+    struct MapEntry *entry = map_find(products, pid);
+    if (entry == map_end(products)) return NULL;
+    return map_entry_val(products, entry);
+}
+
+struct Product *find_cart(struct Map *carts, char *cid) {
+    struct MapEntry *entry = map_find(carts, cid);
+    if (entry == map_end(carts)) return NULL;
+    return map_entry_val(carts, entry);
+}
 
 static enum Result commands_handler(struct StoreCtx *ctx) {
     struct Map *carts = ctx->carts;
@@ -42,53 +62,60 @@ static enum Result commands_handler(struct StoreCtx *ctx) {
     if (NULL_then_fuck(res, FUCK_INPUT_COMMAND)) return FUCK;
     switch (res->id) {
         case CMD_IMPORT: {
-            char *file = tok_state; tok_state = NULL;
-            if (NULL_then_fuck(file, FUCK_INPUT_ARGUMENT)) return FUCK;
+            char *file_path = tok_state; tok_state = NULL;
+            if (NULL_then_fuck(file_path, FUCK_INPUT_ARGUMENT)) return FUCK;
             // TODO: IMPORT (from stock) -> get product by id -> batch.h
             printf("OK IMPORT ");
             break;
         }
         case CMD_PRICE: {
             PARSE_ARG(pid); PARSE_ARG(price_str);
-            struct Product *product;
+            struct Product *product = find_product(products, pid);
+            if (NULL_then_err(product, ERR_NO_PRODUCT)) break;
             Price price = price_from_str(price_str);
             product_set_price(product, price);
             break;
         }
         case CMD_PROMO: {
             PARSE_ARG(Aid); PARSE_ARG(N_str); PARSE_ARG(Bid); PARSE_ARG(P_str);
-            // TODO: proper convert function definition for N, P
-            // TODO: catching error when coverting types
-            struct Product *A = NULL;  // TODO: find product by pid
-            size_t N = strtoull(N_str, NULL, 10);
-            struct Product *B = NULL;  // TODO: find product by pid
-            Percent P = strtol(P_str, NULL, 10);
+            struct Product *A = map_entry_val(products, Aid);
+            struct Product *B = map_entry_val(products, Bid);
+            if (NULL_then_fuck(A, FUCK_PROMO_PRODUCT)) return FUCK;
+            if (NULL_then_fuck(B, FUCK_PROMO_PRODUCT)) return FUCK;
+            size_t N = qty_from_str(N_str);
+            Percent P = strtol(P_str, NULL, 10);  // TODO: proper convert function
             set_promo(A, N, B, P);
             break;
         }
         case CMD_CART: {
             PARSE_ARG(cid);
             struct Cart *cart = new_cart(cid);
-            struct MapEntry *entry = map_assign(carts, cart_id(cart), cart);
-            if (NULL_then_fuck(entry, FUCK_OOM)) return FUCK;
+            if (NULL_then_fuck(cart, FUCK_OOM)) return FUCK;
+            struct MapEntry *cart_entry = map_assign(carts, cart_id(cart), cart);
+            if (NULL_then_fuck(cart_entry, FUCK_OOM)) return FUCK;
             break;
         }
         case CMD_ADD: {
             PARSE_ARG(cid); PARSE_ARG(pid); PARSE_ARG(qty_str);
-            struct Cart *cart = NULL;  // TODO: find cart by cid
+            struct Cart *cart = find_cart(carts, cid);
+            if (NULL_then_err(cart, ERR_NO_CART)) break;
+            struct Product *product = find_product(products, pid);
+            if (NULL_then_err(product, ERR_NO_PRODUCT)) break;
             size_t qty = qty_from_str(qty_str);
-            cart_add(cart, pid, qty);
+            cart_add(cart, product, qty);
             break;
         }
         case CMD_CHECKOUT: {
             PARSE_ARG(cid);
-            struct Cart *cart = NULL;  // TODO: find cart by cid
+            struct Cart *cart = find_cart(carts, cid);
+            if (NULL_then_err(cart, ERR_NO_CART)) break;
             cart_checkout(cart);
             break;
         }
         case CMD_QUERY: {
-            PARSE_ARG(qid);
-            struct Product *product;  // TODO: get from products by qid
+            PARSE_ARG(pid);
+            struct Product *product = find_product(products, pid);
+            if (NULL_then_err(product, ERR_NO_PRODUCT)) break;
             product_query(product);
             break;
         }
@@ -97,15 +124,15 @@ static enum Result commands_handler(struct StoreCtx *ctx) {
             break;
         }
         case CMD_SAVE: {
-            char *file = tok_state; tok_state = NULL;
-            if (NULL_then_fuck(file, FUCK_INPUT_ARGUMENT)) return FUCK;
+            char *file_path = tok_state; tok_state = NULL;
+            if (NULL_then_fuck(file_path, FUCK_INPUT_ARGUMENT)) return FUCK;
             // TODO: SAVE (sys state without cart) -> StoreCtx, `store.h`
             puts("OK SAVE");
             break;
         }
         case CMD_LOAD: {
-            char *file = tok_state; tok_state = NULL;
-            if (NULL_then_fuck(file, FUCK_INPUT_ARGUMENT)) return FUCK;
+            char *file_path = tok_state; tok_state = NULL;
+            if (NULL_then_fuck(file_path, FUCK_INPUT_ARGUMENT)) return FUCK;
             // TODO: LOAD (sys state without cart) -> StoreCtx, `store.h`
             puts("OK LOAD");
             break;
