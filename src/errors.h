@@ -9,14 +9,14 @@
 #define FUCK_INPUT_ARGUMENT "the input argument was fucked."
 #define FUCK_FILE           "fucked when fucking a file."
 #define FUCK_OOM            "fucked while panhandling for spare bytes"
-#define FUCK_PROMO_PRODUCT  "can't find the product to fuck during promotion"
+#define FUCK_PROMO_NO_PROD  "can't find the product to fuck during promotion"
 
 #define FUCKING(msg) \
     fprintf(stderr, FUCK_PREFIX "%s (at %s:%d)\n", msg, __FILE_NAME__, __LINE__)
 
 // expected errors
 #define ERR_PREFIX          "ERR "
-#define ERR_NO_PRODUCT      "NO_PRODUCT"
+#define ERR_NO_PROD         "NO_PRODUCT"
 #define ERR_NO_CART         "NO_CART"
 #define ERR_NO_PRICE        "NO_PRICE"
 #define ERR_INSUFFICIENT    "INSUFFICIENT"

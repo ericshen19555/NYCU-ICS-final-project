@@ -24,5 +24,5 @@ char *cart_id(const struct Cart *cart) {
 
 struct Cart *new_cart(char *cid);  // TODO
 void free_cart(struct Cart *cart);  // TODO
-void cart_add(struct Cart *cart, char *pid, size_t qty);  // TODO
+void cart_add(struct Cart *cart, const struct Prod *prod, size_t qty);  // TODO
 void cart_checkout(struct Cart *cart);  // TODO

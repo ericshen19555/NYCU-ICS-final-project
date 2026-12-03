@@ -18,6 +18,6 @@ Price price_from_str(char *price_str) {
     return (int)strtol(price_str, &endptr, 10);
 }
 
-void report(struct Map *products) {
+void report(struct Map *prods) {
     // TODO
 }

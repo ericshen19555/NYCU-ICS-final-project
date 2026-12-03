@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "product.h"
+#include "prod.h"
 
 struct Cart;
 
@@ -10,5 +10,5 @@ bool cart_equal_cid(const void *cid1, const void *cid2);
 char *cart_id(const struct Cart *cart);
 struct Cart *new_cart(char *cid);
 void free_cart(struct Cart *cart);
-void cart_add(struct Cart *cart, const struct Product *product, size_t qty);
+void cart_add(struct Cart *cart, const struct Prod *prod, size_t qty);
 void cart_checkout(struct Cart *cart);
