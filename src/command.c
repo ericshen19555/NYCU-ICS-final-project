@@ -65,6 +65,10 @@ static enum Result commands_handler(struct Store *store) {
         }
         case CMD_PROMO: {
             PARSE_ARG(Aid); PARSE_ARG(N_str); PARSE_ARG(Bid); PARSE_ARG(P_str);
+            if (prod_equal_pid(Aid, Bid)) {
+                FUCKING(FUCK_PROMO_SAME_PROD);
+                return FUCK;
+            }
             struct Prod *A = map_entry_val(prods, Aid);
             struct Prod *B = map_entry_val(prods, Bid);
             if (NULL_then_fuck(A, FUCK_PROMO_NO_PROD)) return FUCK;
