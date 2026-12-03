@@ -24,3 +24,6 @@
 
 #define ERRING(msg) \
     fprintf(stdout, ERR_PREFIX "%s\n", msg)
+
+bool NULL_then_fuck(const void *ptr, const char *FUCK_msg);
+bool NULL_then_err (const void *ptr, const char *ERR_msg);

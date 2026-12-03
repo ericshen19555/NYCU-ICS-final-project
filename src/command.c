@@ -18,22 +18,6 @@
 char input_line[MAX_LINE_SIZ];
 const char SPACES[] = " \t\n\v\f\r";
 
-bool NULL_then_fuck(const void *ptr, const char *FUCK_msg) {
-    if (ptr == NULL) {
-        if (FUCK_msg) FUCKING(FUCK_msg);
-        return true;
-    }
-    return false;
-}
-
-bool NULL_then_err(const void *ptr, const char *ERR_msg) {
-    if (ptr == NULL) {
-        if (ERR_msg) ERRING(ERR_msg);
-        return true;
-    }
-    return false;
-}
-
 struct StoreCtx {  // TODO: feat SAVE, LOAD. extract to `store.h`
     struct Map *carts;  // Map[cid*, cart*]
     struct Map *prods;  // Map[pid*, prod*]
