@@ -51,7 +51,18 @@ void free_cart(struct Cart *cart) {
     free(cart);
 }
 
-void cart_add(struct Cart *cart, const struct Prod *prod, size_t qty);  // TODO
+bool cart_add(struct Cart *cart, const struct Prod *prod, size_t qty) {
+    assert(cart != NULL);
+    assert(prod != NULL);
+    struct Map *mp = cart->prod_counter;
+    struct MapEntry *entry = map_find(mp, prod_id(prod));
+    if (entry == map_end(mp)) {
+        size_t zero = 0;  // temporary, will be copied in map_insert
+        if (NULL_then_fuck(map_insert(mp, prod_id(prod), &zero), FUCK_OOM)) return false;
+    }
+    *(size_t *)map_entry_val(mp, entry) += qty;
+    return true;
+}
 
 size_t cart_query_qty(const struct Cart *cart, const struct Prod *prod) {
     assert(cart != NULL);
