@@ -71,7 +71,7 @@ static enum Result commands_handler(struct Store *store) {
             if (NULL_then_fuck(B, FUCK_PROMO_NO_PROD)) return FUCK;
             size_t N = qty_from_str(N_str);
             Percent P = strtol(P_str, NULL, 10);  // TODO: proper convert function
-            set_promo(store->promo, A, N, B, P);
+            promo_set(store->promo, A, N, B, P);
             break;
         }
         case CMD_CART: {

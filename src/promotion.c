@@ -25,7 +25,7 @@ struct Promo *new_promo() {
 }
 
 // command: PROMO <A> <N> <B> <P>
-void set_promo(struct Promo *promo, const struct Prod *trigger_item, size_t min_qty, const struct Prod *target_item, Percent price_pct) {
+void promo_set(struct Promo *promo, const struct Prod *trigger_item, size_t min_qty, const struct Prod *target_item, Percent price_pct) {
     // directly replaces the old one
     *promo = (struct Promo){
         .has_promo = true, 
@@ -37,7 +37,7 @@ void set_promo(struct Promo *promo, const struct Prod *trigger_item, size_t min_
     puts("OK PROMO");
 }
 
-Percent get_promo_pct(struct Promo *promo, const struct Prod *query_item) {
+Percent promo_get_pct(struct Promo *promo, const struct Prod *query_item) {
     if (promo->has_promo && prod_eq(query_item, promo->target_item)) {
         // TODO: check trigger item >= min qty
         // if (trigger item >= min qty) {
