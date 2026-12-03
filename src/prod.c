@@ -6,12 +6,14 @@
 #include "hash.h"
 #include "data_struct/linked_list.h"
 
-#define MAX_ID_LEN   16
-#define MAX_NAME_LEN 32
+#define MAX_ID_LEN   15
+#define MAX_NAME_LEN 31
+#define MAX_ID_SIZ   (MAX_ID_LEN + 1)
+#define MAX_NAME_SIZ (MAX_NAME_LEN + 1)
 
 struct Prod {
-    char pid[MAX_ID_LEN];
-    char name[MAX_NAME_LEN];
+    char pid[MAX_ID_SIZ];
+    char name[MAX_NAME_SIZ];
     Price price;  // -1: no price
     size_t stock;
     struct List *batches;  // List[Batch*]

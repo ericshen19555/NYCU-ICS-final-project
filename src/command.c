@@ -8,13 +8,14 @@
 #include "valuation.h"
 #include "data_struct/map.h"
 
-#define MAX_LINE_LEN 130
+#define MAX_LINE_LEN 128
+#define MAX_LINE_SIZ (MAX_LINE_LEN + 2)
 
 #define PARSE_ARG(x) \
     char *x = strtok_r(NULL, SPACES, &tok_state); \
     if (NULL_then_fuck(x, FUCK_INPUT_ARGUMENT)) return FUCK;
 
-char input_line[MAX_LINE_LEN];
+char input_line[MAX_LINE_SIZ];
 const char SPACES[] = " \t\n\v\f\r";
 
 bool NULL_then_fuck(const void *ptr, const char *FUCK_msg) {
@@ -53,7 +54,7 @@ struct Prod *find_cart(struct Map *carts, char *cid) {
 static enum Result commands_handler(struct StoreCtx *ctx) {
     struct Map *carts = ctx->carts;
     struct Map *prods = ctx->prods;
-    if (NULL_then_fuck(fgets(input_line, MAX_LINE_LEN, stdin), FUCK_READING_LINE)) return FUCK;
+    if (NULL_then_fuck(fgets(input_line, MAX_LINE_SIZ, stdin), FUCK_READING_LINE)) return FUCK;
     input_line[strcspn(input_line, "\n")] = '\0';  // remove `\n` from idiot `fgets`
     char *tok_state = NULL;
     char *command = strtok_r(input_line, SPACES, &tok_state);

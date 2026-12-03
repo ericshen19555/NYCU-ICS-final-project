@@ -4,10 +4,11 @@
 #include <stdio.h>
 #include <string.h>
 
-#define MAX_ID_LEN 16
+#define MAX_ID_LEN 15
+#define MAX_ID_SIZ (MAX_ID_LEN + 1)
 
 struct Cart {
-    char cid[MAX_ID_LEN];
+    char cid[MAX_ID_SIZ];
 };
 
 uint64_t cart_hash_cid(const void *cid) {
