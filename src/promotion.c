@@ -1,4 +1,7 @@
 #include "common.h"
+#include "promotion.h"
+
+#include "prod.h"
 #include "valuation.h"
 
 struct Promo {
@@ -8,14 +11,23 @@ struct Promo {
     const struct Prod *target_item;
     Percent price_pct;
 };
-static struct Promo curr_promo = {  // TODO: support multi instance
-    .has_promo = false
-};
+
+struct Promo *new_promo() {
+    struct Promo *promo = malloc(sizeof(struct Promo));
+    if (promo) return NULL;
+    *promo = (struct Promo){
+        .has_promo = true, 
+        .trigger_item = NULL, 
+        .min_qty = 0, 
+        .target_item = NULL, 
+        .price_pct = 0
+    };
+}
 
 // command: PROMO <A> <N> <B> <P>
-void set_promo(const struct Prod *trigger_item, size_t min_qty, const struct Prod *target_item, Percent price_pct) {
+void set_promo(struct Promo *promo, const struct Prod *trigger_item, size_t min_qty, const struct Prod *target_item, Percent price_pct) {
     // directly replaces the old one
-    curr_promo = (struct Promo){
+    *promo = (struct Promo){
         .has_promo = true, 
         .trigger_item = trigger_item, 
         .min_qty = min_qty, 
@@ -25,11 +37,11 @@ void set_promo(const struct Prod *trigger_item, size_t min_qty, const struct Pro
     puts("OK PROMO");
 }
 
-Percent get_promo_pct(const struct Prod *query_item) {
-    if (curr_promo.has_promo && prod_eq(query_item, curr_promo.target_item)) {
+Percent get_promo_pct(struct Promo *promo, const struct Prod *query_item) {
+    if (promo->has_promo && prod_eq(query_item, promo->target_item)) {
         // TODO: check trigger item >= min qty
         // if (trigger item >= min qty) {
-        //     return curr_promo.price_pct;
+        //     return promo->price_pct;
         // }
     }
     return (Percent)100;

@@ -5,6 +5,7 @@
 #include "command_hash/command_hash.h"
 #include "cart.h"
 #include "prod.h"
+#include "promotion.h"
 #include "valuation.h"
 #include "data_struct/map.h"
 
@@ -18,7 +19,8 @@
 char input_line[MAX_LINE_SIZ];
 const char SPACES[] = " \t\n\v\f\r";
 
-struct StoreCtx {  // TODO: feat SAVE, LOAD. extract to `store.h`
+struct Store {  // TODO: feat SAVE, LOAD. extract to `store.h`
+    struct Promo *promo;
     struct Map *carts;  // Map[cid*, cart*]
     struct Map *prods;  // Map[pid*, prod*]
 };
@@ -35,9 +37,9 @@ struct Prod *find_cart(struct Map *carts, char *cid) {
     return map_entry_val(carts, entry);
 }
 
-static enum Result commands_handler(struct StoreCtx *ctx) {
-    struct Map *carts = ctx->carts;
-    struct Map *prods = ctx->prods;
+static enum Result commands_handler(struct Store *store) {
+    struct Map *carts = store->carts;
+    struct Map *prods = store->prods;
     if (NULL_then_fuck(fgets(input_line, MAX_LINE_SIZ, stdin), FUCK_READING_LINE)) return FUCK;
     input_line[strcspn(input_line, "\n")] = '\0';  // remove `\n` from idiot `fgets`
     char *tok_state = NULL;
@@ -69,7 +71,7 @@ static enum Result commands_handler(struct StoreCtx *ctx) {
             if (NULL_then_fuck(B, FUCK_PROMO_NO_PROD)) return FUCK;
             size_t N = qty_from_str(N_str);
             Percent P = strtol(P_str, NULL, 10);  // TODO: proper convert function
-            set_promo(A, N, B, P);
+            set_promo(store->promo, A, N, B, P);
             break;
         }
         case CMD_CART: {
@@ -114,14 +116,14 @@ static enum Result commands_handler(struct StoreCtx *ctx) {
         case CMD_SAVE: {
             char *file_path = tok_state; tok_state = NULL;
             if (NULL_then_fuck(file_path, FUCK_INPUT_ARGUMENT)) return FUCK;
-            // TODO: SAVE (sys state without cart) -> StoreCtx, `store.h`
+            // TODO: SAVE (sys state without cart) -> Store, `store.h`
             puts("OK SAVE");
             break;
         }
         case CMD_LOAD: {
             char *file_path = tok_state; tok_state = NULL;
             if (NULL_then_fuck(file_path, FUCK_INPUT_ARGUMENT)) return FUCK;
-            // TODO: LOAD (sys state without cart) -> StoreCtx, `store.h`
+            // TODO: LOAD (sys state without cart) -> Store, `store.h`
             puts("OK LOAD");
             break;
         }
@@ -140,20 +142,22 @@ static enum Result commands_handler(struct StoreCtx *ctx) {
 }
 
 enum Result command_loop(void) {
+    struct Promo *promo = new_promo();
     struct Map *carts = new_map(sizeof(char *), sizeof(struct Cart *), cart_hash_cid, cart_equal_cid, NULL, free_cart);
     struct Map *prods = new_map(sizeof(char *), sizeof(struct Prod *), prod_hash_pid, prod_equal_pid, NULL, free_prod);
-    if (NULL_then_fuck(carts, FUCK_OOM) || NULL_then_fuck(prods, FUCK_OOM)) {
+    if (NULL_then_fuck(promo, FUCK_OOM) || NULL_then_fuck(carts, FUCK_OOM) || NULL_then_fuck(prods, FUCK_OOM)) {
         free_map(carts);
         free_map(prods);
         return FUCK;
     }
-    struct StoreCtx ctx = {
+    struct Store store = {
+        .promo = promo,
         .carts = carts,
         .prods = prods
     };
     enum Result res;
     while (true) {
-        res = commands_handler(&ctx);
+        res = commands_handler(&store);
         if (res == FUCK || res == QUIT) break;
     }
     free_map(carts);
