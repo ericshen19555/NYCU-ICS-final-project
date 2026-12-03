@@ -52,4 +52,14 @@ void free_cart(struct Cart *cart) {
 }
 
 void cart_add(struct Cart *cart, const struct Prod *prod, size_t qty);  // TODO
+
+size_t cart_query_qty(const struct Cart *cart, const struct Prod *prod) {
+    assert(cart != NULL);
+    assert(prod != NULL);
+    struct Map *mp = cart->prod_counter;
+    struct MapEntry *entry = map_find(mp, prod_id(prod));
+    if (entry == map_end(mp)) return 0;
+    return *(size_t *)map_entry_val(mp, entry);
+}
+
 void cart_checkout(struct Cart *cart);  // TODO
