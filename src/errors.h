@@ -10,6 +10,7 @@
 #define FUCK_FILE           "fucked when fucking a file."
 #define FUCK_OOM            "fucked while panhandling for spare bytes"
 #define FUCK_PROMO_NO_PROD  "can't find the product to fuck during promotion"
+#define FUCK_TOO_LONG       "oh fuck yours is too long (pid/cid/name)"
 
 #define FUCKING(msg) \
     fprintf(stderr, FUCK_PREFIX "%s (at %s:%d)\n", msg, __FILE_NAME__, __LINE__)

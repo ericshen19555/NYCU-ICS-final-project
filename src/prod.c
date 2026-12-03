@@ -1,9 +1,11 @@
 #include "common.h"
 #include "prod.h"
-#include "valuation.h"
 
 #include <stdio.h>
 #include "hash.h"
+#include "utils.h"
+#include "batch.h"
+#include "valuation.h"
 #include "data_struct/linked_list.h"
 
 #define MAX_ID_LEN   15
@@ -27,11 +29,38 @@ bool prod_equal_pid(const void *pid1, const void *pid2) {
     return strcmp(*(const char **)pid1, *(const char **)pid2) == 0;
 }
 
-struct Prod *new_prod(char *pid, char *name) {
-    
+const char *prod_id(const struct Prod *prod) {
+    return prod->pid;
 }
 
-void free_prod(struct Prod *prod);  // TODO
+const char *prod_name(const struct Prod *prod) {
+    return prod->name;
+}
+
+struct Prod *new_prod(const char *pid, const char *name) {
+    assert(pid != NULL);
+    assert(name != NULL);
+    struct Prod *prod = malloc(sizeof(struct Prod));
+    if (NULL_then_fuck(prod, FUCK_OOM)) return NULL;
+    struct List *lst = new_list(sizeof(struct Batch *), NULL);  // TOOD: batch free function ?
+    if (NULL_then_fuck(lst, FUCK_OOM)) return NULL;
+    if (strlcpy_overflow_then_fuck(prod->pid,  pid,  sizeof(prod->pid))
+     || strlcpy_overflow_then_fuck(prod->name, name, sizeof(prod->name))) {
+        free_prod(prod);
+        return NULL;
+    }
+    prod->price = -1;
+    prod->stock = 0;
+    return prod;
+}
+
+void free_prod(struct Prod *prod) {
+    if (prod == NULL) return;
+    free_list(prod->batches);
+    free(prod);
+}
+
+// TODO: new batch ?
 
 void prod_set_price(struct Prod *prod, Price price) {
     assert(prod != NULL);

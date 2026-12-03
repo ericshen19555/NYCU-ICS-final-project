@@ -1,8 +1,8 @@
 #include "common.h"
 #include "command.h"
-#include "command_hash/command_hash.h"
-#include <stdio.h>
 
+#include <stdio.h>
+#include "command_hash/command_hash.h"
 #include "cart.h"
 #include "prod.h"
 #include "valuation.h"
@@ -75,9 +75,12 @@ static enum Result commands_handler(struct StoreCtx *ctx) {
         case CMD_CART: {
             PARSE_ARG(cid);
             struct Cart *cart = new_cart(cid);
-            if (NULL_then_fuck(cart, FUCK_OOM)) return FUCK;
+            if (cart == NULL) return FUCK;  // fucking in new_cart
             struct MapEntry *cart_entry = map_assign(carts, cart_id(cart), cart);
-            if (NULL_then_fuck(cart_entry, FUCK_OOM)) return FUCK;
+            if (NULL_then_fuck(cart_entry, FUCK_OOM)) {
+                free_cart(cart);
+                return FUCK;
+            }
             break;
         }
         case CMD_ADD: {
@@ -153,5 +156,7 @@ enum Result command_loop(void) {
         res = commands_handler(&ctx);
         if (res == FUCK || res == QUIT) break;
     }
+    free_map(carts);
+    free_map(prods);
     return res;
 }
