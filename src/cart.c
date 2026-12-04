@@ -29,6 +29,11 @@ const char *cart_id(const struct Cart *cart) {
     return cart->cid;
 }
 
+struct Cart *cart_from_id(const char *cid) {
+    assert(cid != NULL);
+    return container_of(cid, struct Cart, cid);
+}
+
 struct Cart *new_cart(const char *cid) {
     assert(cid != NULL);
     struct Cart *cart = malloc(sizeof(struct Cart));

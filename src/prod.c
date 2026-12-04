@@ -37,6 +37,11 @@ const char *prod_name(const struct Prod *prod) {
     return prod->name;
 }
 
+struct Prod *prob_from_id(const char *pid) {
+    assert(pid != NULL);
+    return container_of(pid, struct Prod, pid);
+}
+
 struct Prod *new_prod(const char *pid, const char *name) {
     assert(pid != NULL);
     assert(name != NULL);
