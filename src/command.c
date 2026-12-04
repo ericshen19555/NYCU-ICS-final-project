@@ -26,7 +26,7 @@ struct Prod *find_prod(struct Map *prods, char *pid) {
     return map_entry_val(prods, entry);
 }
 
-struct Prod *find_cart(struct Map *carts, char *cid) {
+struct Cart *find_cart(struct Map *carts, char *cid) {
     struct MapEntry *entry = map_find(carts, cid);
     if (entry == map_end(carts)) return NULL;
     return map_entry_val(carts, entry);
