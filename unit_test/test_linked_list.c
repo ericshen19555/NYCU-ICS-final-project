@@ -395,3 +395,129 @@ Test(linked_list, boundary_operations) {
     cr_assert(list_empty(lst));
     cr_assert_eq(list_size(lst), 0);
 }
+
+struct SortItem {
+    int key;
+    int seq;
+};
+
+static int cmp_int(const void *a, const void *b) {
+    int va = *(const int *)a;
+    int vb = *(const int *)b;
+    return (va > vb) - (va < vb);
+}
+
+static int cmp_int_ptr(const void *a, const void *b) {
+    int va = **(const int *const *)a;
+    int vb = **(const int *const *)b;
+    return (va > vb) - (va < vb);
+}
+
+static int cmp_sort_item(const void *a, const void *b) {
+    const struct SortItem *ia = (const struct SortItem *)a;
+    const struct SortItem *ib = (const struct SortItem *)b;
+    return (ia->key > ib->key) - (ia->key < ib->key);
+}
+
+Test(linked_list, sort_boundary) {
+    /* Empty list */
+    list_sort(lst, cmp_int);
+    cr_assert(list_empty(lst));
+    cr_assert_eq(list_begin(lst), list_end(lst));
+
+    /* Single-element list */
+    int v = 42;
+    struct ListNode *node = list_push_back(lst, &v);
+    list_sort(lst, cmp_int);
+    cr_assert_eq(list_size(lst), 1);
+    cr_assert_eq(list_begin(lst), node);
+    cr_assert_eq(list_node_next(node), list_end(lst));
+    cr_assert_eq(list_node_prev(node), list_end(lst));
+    cr_assert_eq(*(int *)list_front(lst), 42);
+}
+
+Test(linked_list, sort_basic) {
+    int input[]    = {5, 2, 8, 2, 1, 9, 4, 7, 3};
+    int expected[] = {1, 2, 2, 3, 4, 5, 7, 8, 9};
+    size_t n = sizeof(input) / sizeof(input[0]);
+    for (size_t i = 0; i < n; ++i) {
+        list_push_back(lst, &input[i]);
+    }
+
+    list_sort(lst, cmp_int);
+    list_sort(lst, cmp_int);  /* Idempotent on already-sorted list */
+    cr_assert_eq(list_size(lst), n);
+
+    /* Verify both next and prev links */
+    struct ListNode *fwd = list_begin(lst);
+    struct ListNode *bwd = list_node_prev(list_end(lst));
+    for (size_t i = 0; i < n; ++i) {
+        cr_assert_eq(*(int *)list_node_data(fwd), expected[i]);
+        cr_assert_eq(*(int *)list_node_data(bwd), expected[n - 1 - i]);
+        fwd = list_node_next(fwd);
+        bwd = list_node_prev(bwd);
+    }
+    cr_assert_eq(fwd, list_end(lst));
+    cr_assert_eq(bwd, list_end(lst));
+
+    /* Mutable after sort */
+    int front_v = 0, back_v = 10;
+    list_push_front(lst, &front_v);
+    list_push_back(lst, &back_v);
+    cr_assert_eq(*(int *)list_front(lst), 0);
+    cr_assert_eq(*(int *)list_back(lst), 10);
+}
+
+Test(linked_list, sort_stability) {
+    struct List *items = new_list(sizeof(struct SortItem), NULL);
+    cr_assert_not_null(items);
+
+    struct SortItem input[] = {
+        {2, 0}, {1, 1}, {2, 2}, {3, 3},
+        {1, 4}, {2, 5}, {0, 6}, {1, 7}
+    };
+    struct SortItem expected[] = {
+        {0, 6},
+        {1, 1}, {1, 4}, {1, 7},
+        {2, 0}, {2, 2}, {2, 5},
+        {3, 3}
+    };
+    size_t n = sizeof(input) / sizeof(input[0]);
+    for (size_t i = 0; i < n; ++i) {
+        list_push_back(items, &input[i]);
+    }
+
+    list_sort(items, cmp_sort_item);
+
+    struct ListNode *cur = list_begin(items);
+    for (size_t i = 0; i < n; ++i) {
+        const struct SortItem *got = (const struct SortItem *)list_node_data(cur);
+        cr_assert_eq(got->key, expected[i].key);
+        cr_assert_eq(got->seq, expected[i].seq);
+        cur = list_node_next(cur);
+    }
+    cr_assert_eq(cur, list_end(items));
+
+    free_list(items);
+}
+
+Test(linked_list_ptr, sort) {
+    int *a = int_ptr(30), *b = int_ptr(10), *c = int_ptr(40), *d = int_ptr(20);
+    list_push_back(lst, &a);
+    struct ListNode *node_10 = list_push_back(lst, &b);
+    list_push_back(lst, &c);
+    list_push_back(lst, &d);
+
+    list_sort(lst, cmp_int_ptr);
+
+    /* Node pointer remains valid after relinking */
+    cr_assert_eq(list_begin(lst), node_10);
+
+    int expected[] = {10, 20, 30, 40};
+    struct ListNode *cur = list_begin(lst);
+    for (size_t i = 0; i < 4; ++i) {
+        cr_assert_eq(**(int **)list_node_data(cur), expected[i]);
+        cur = list_node_next(cur);
+    }
+    cr_assert_eq(cur, list_end(lst));
+}

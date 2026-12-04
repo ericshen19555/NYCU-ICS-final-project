@@ -141,22 +141,6 @@ struct ListNode *list_detach(struct List *lst, struct ListNode *node) {
     return ret;
 }
 
-void list_splice(struct List *dst, struct ListNode *next_node, struct List *src, struct ListNode *node) {
-    assert(dst != NULL);
-    assert(next_node != NULL);
-    assert(src != NULL);
-    assert(node != NULL);
-    assert(node != list_end(src));
-    assert(src->_elem_size == dst->_elem_size);
-    if (next_node == node || next_node == list_node_next(node)) return;  // rudust
-    if (dst != src) {
-        ++dst->_size;
-        --src->_size;
-    }
-    list_unlink(node);
-    list_link(node, next_node);
-}
-
 struct ListNode *list_push_front(struct List *lst, const void *data) {
     return list_insert(lst, list_begin(lst), data);
 }
@@ -179,6 +163,57 @@ struct ListNode *list_pop_front(struct List *lst) {
 
 struct ListNode *list_pop_back(struct List *lst) {
     return list_erase(lst, list_node_prev(list_end(lst)));
+}
+
+void list_splice(struct List *dst, struct ListNode *next_node, struct List *src, struct ListNode *node) {
+    assert(dst != NULL);
+    assert(next_node != NULL);
+    assert(src != NULL);
+    assert(node != NULL);
+    assert(node != list_end(src));
+    assert(src->_elem_size == dst->_elem_size);
+    if (next_node == node || next_node == list_node_next(node)) return;  // rudust
+    if (dst != src) {
+        ++dst->_size;
+        --src->_size;
+    }
+    list_unlink(node);
+    list_link(node, next_node);
+}
+
+// merge [le, ri) and [ri, end)
+static void list_merge(struct ListNode *le, struct ListNode *ri, struct ListNode *end, ListCmpFn cmp) {
+    while (le != ri && ri != end) {
+        if (cmp(list_node_data(le), list_node_data(ri)) <= 0) {
+            le = list_node_next(le);
+        } else {
+            struct ListNode *cur = ri;
+            ri = list_node_next(ri);
+            list_unlink(cur);
+            list_link(cur, le);
+        }
+    }
+}
+
+// only for k >= 0
+static struct ListNode *list_node_advance(const struct ListNode *node, size_t k, const struct ListNode *end) {
+    while (k && node != end) {
+        node = list_node_next(node);
+        --k;
+    }
+    return (struct ListNode *)node;
+}
+
+void list_sort(struct List *lst, ListCmpFn cmp) {
+    size_t n = list_size(lst);
+    const struct ListNode *end = list_end(lst);
+    for (size_t step = 1; step < n; step <<= 1) {
+        for (struct ListNode *le = list_begin(lst), *mid, *ri; le != end; le = ri) {
+            mid = list_node_advance(le,  step, end);
+            ri  = list_node_advance(mid, step, end);
+            list_merge(le, mid, ri, cmp);
+        }
+    }
 }
 
 void list_clear(struct List *lst) {
