@@ -10,5 +10,7 @@ const char *prod_id(const struct Prod *prod);
 const char *prod_name(const struct Prod *prod);
 struct Prod *new_prod(const char *pid, const char *name);
 void free_prod(struct Prod *prod);
+
+struct Prod *find_prod(struct Map *prods, char *pid);
 void prod_set_price(struct Prod *prod, Price price);
 void prod_query(const struct Prod *prod);

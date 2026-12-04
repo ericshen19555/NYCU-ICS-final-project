@@ -51,6 +51,12 @@ void free_cart(struct Cart *cart) {
     free(cart);
 }
 
+struct Cart *find_cart(struct Map *carts, char *cid) {
+    struct MapEntry *entry = map_find(carts, cid);
+    if (entry == map_end(carts)) return NULL;
+    return map_entry_val(carts, entry);
+}
+
 bool cart_add(struct Cart *cart, const struct Prod *prod, size_t qty) {
     assert(cart != NULL);
     assert(prod != NULL);

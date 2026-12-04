@@ -20,18 +20,6 @@
 char input_line[MAX_LINE_SIZ];
 const char SPACES[] = " \t\n\v\f\r";
 
-struct Prod *find_prod(struct Map *prods, char *pid) {
-    struct MapEntry *entry = map_find(prods, pid);
-    if (entry == map_end(prods)) return NULL;
-    return map_entry_val(prods, entry);
-}
-
-struct Cart *find_cart(struct Map *carts, char *cid) {
-    struct MapEntry *entry = map_find(carts, cid);
-    if (entry == map_end(carts)) return NULL;
-    return map_entry_val(carts, entry);
-}
-
 static enum Result commands_handler(struct Store *store) {
     struct Promo *promo = store_promo(store);
     struct Map *carts = store_carts(store);

@@ -60,6 +60,12 @@ void free_prod(struct Prod *prod) {
     free(prod);
 }
 
+struct Prod *find_prod(struct Map *prods, char *pid) {
+    struct MapEntry *entry = map_find(prods, pid);
+    if (entry == map_end(prods)) return NULL;
+    return map_entry_val(prods, entry);
+}
+
 // TODO: new batch ?
 
 void prod_set_price(struct Prod *prod, Price price) {
