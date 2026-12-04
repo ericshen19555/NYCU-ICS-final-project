@@ -27,5 +27,8 @@
 #define ERRING(msg) \
     fprintf(stdout, ERR_PREFIX "%s\n", msg)
 
+#define ERRING_PID(msg, pid) \
+    fprintf(stdout, ERR_PREFIX "%s %s\n", msg, pid)
+
 bool NULL_then_fuck(const void *ptr, const char *FUCK_msg);
 bool NULL_then_err (const void *ptr, const char *ERR_msg);

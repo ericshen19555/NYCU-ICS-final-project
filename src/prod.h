@@ -4,6 +4,7 @@
 struct Prod;
 
 uint64_t prod_hash_pid(const void *pid);
+int prod_cmp_pid(const void *pid1, const void *pid2);
 bool prod_equal_pid(const void *pid1, const void *pid2);
 
 const char *prod_id(const struct Prod *prod);
@@ -13,5 +14,7 @@ struct Prod *new_prod(const char *pid, const char *name);
 void free_prod(struct Prod *prod);
 
 struct Prod *find_prod(struct Map *prods, char *pid);
+bool prod_available(const struct Prod *prod, size_t qty);
+Price prod_subtotal(const struct Prod *prod, const struct PromoCtx *ctx, size_t qty);
 void prod_set_price(struct Prod *prod, Price price);
 void prod_query(const struct Prod *prod);

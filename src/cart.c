@@ -3,7 +3,9 @@
 
 #include "hash.h"
 #include "prod.h"
+#include "promotion.h"
 #include "utils.h"
+#include "data_struct/linked_list.h"
 #include "data_struct/map.h"
 #include <stdio.h>
 #include <string.h>
@@ -84,4 +86,52 @@ size_t cart_query_qty(const struct Cart *cart, const struct Prod *prod) {
     return *(size_t *)map_entry_val(mp, entry);
 }
 
-void cart_checkout(struct Cart *cart);  // TODO
+static void hack_sort_map_list(const struct Map *mp) {
+    // steal internal linked list
+    struct MapHack {
+        uint8_t _shift;  // for correct memory padding
+        struct List *_lst;  // target
+        // other members
+    };
+    struct List *lst = NULL;
+    const uint8_t *base = (const uint8_t *)mp;
+    memcpy(&lst, base + offsetof(struct MapHack, _lst), sizeof(struct List *));
+
+    // after sorting the list, map indexing cannot be used
+    list_sort(lst, prod_cmp_pid);
+}
+
+void cart_checkout(struct Cart *cart, struct Map *prods, struct Promo *promo) {
+    struct PromoCtx *ctx = promo_get_ctx(promo, cart);
+    struct Map *mp = cart->prod_counter;
+    hack_sort_map_list(mp);
+
+    // Check
+    for (struct MapEntry *entry = map_begin(mp); entry != map_end(mp); entry = map_entry_next(mp, entry)) {
+        char *pid = map_entry_key(mp, entry);
+        size_t qty = map_entry_val(mp, entry);
+        struct Prod *prod = prob_from_id(pid);
+        if (!prod_available(prod, qty)) {  // ERRING in prod
+            // TODO: close cart
+            return;
+        }
+    }
+
+    // Price
+    Price total = 0;
+    for (struct MapEntry *entry = map_begin(mp); entry != map_end(mp); entry = map_entry_next(mp, entry)) {
+        char *pid = map_entry_key(mp, entry);
+        struct Prod *prod = prob_from_id(pid);
+        size_t qty = map_entry_val(mp, entry);
+        Price subtotal = prod_subtotal(prod, ctx, qty);
+        total += subtotal;
+    }
+
+    // TODO: Take stock   -> stock.h ?
+
+    // TODO: Gifts   -> gift.h ?
+
+    // TODO:
+    // Price profit = total - cost - gift_cost
+    // Add TOTAL, COST and the gift cost to the accumulated revenue, cost of goods sold and gift cost. -> store.h ?
+}

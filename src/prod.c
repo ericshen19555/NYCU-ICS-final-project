@@ -5,6 +5,7 @@
 #include "hash.h"
 #include "utils.h"
 #include "batch.h"
+#include "promotion.h"
 #include "valuation.h"
 #include "data_struct/linked_list.h"
 
@@ -25,8 +26,12 @@ uint64_t prod_hash_pid(const void *pid) {
     return hash_str(*(const char **)pid);
 }
 
+int prod_cmp_pid(const void *pid1, const void *pid2) {
+    return strcmp(*(const char **)pid1, *(const char **)pid2);
+}
+
 bool prod_equal_pid(const void *pid1, const void *pid2) {
-    return strcmp(*(const char **)pid1, *(const char **)pid2) == 0;
+    return prod_cmp_pid(pid1, pid2) == 0;
 }
 
 const char *prod_id(const struct Prod *prod) {
@@ -69,6 +74,23 @@ struct Prod *find_prod(struct Map *prods, char *pid) {
     struct MapEntry *entry = map_find(prods, pid);
     if (entry == map_end(prods)) return NULL;
     return map_entry_val(prods, entry);
+}
+
+bool prod_available(const struct Prod *prod, size_t qty) {
+    if (prod->price == -1) {
+        ERRING(ERR_NO_PRICE);
+        return false;
+    }
+    if (qty > prod->stock) {
+        ERRING_PID(ERR_INSUFFICIENT, prod_id(prod));
+        return false;
+    }
+    return true;
+}
+
+Price prod_subtotal(const struct Prod *prod, const struct PromoCtx *ctx, size_t qty) {
+    Percent P = promo_get_pct(ctx, prod);
+    return (prod->price * qty * P + 50) / 100;
 }
 
 // TODO: new batch ?

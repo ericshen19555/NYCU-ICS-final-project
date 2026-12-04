@@ -14,6 +14,7 @@ struct Promo {
 };
 
 struct PromoCtx {
+    struct Promo *promo;
     bool triggered;
 };
 
@@ -62,14 +63,15 @@ struct PromoCtx *promo_get_ctx(const struct Promo *promo, const struct Cart *car
     struct PromoCtx *ctx = malloc(sizeof(struct PromoCtx));
     if (ctx == NULL) return NULL;
     size_t qty = cart_query_qty(cart, promo->trigger_prod);
+    ctx->promo = promo;
     ctx->triggered = qty >= promo->min_qty;
     return ctx;
 }
 
-Percent promo_get_pct(const struct Promo *promo, const struct PromoCtx *ctx, const struct Prod *query_prod) {
-    assert(promo != NULL);
+Percent promo_get_pct(const struct PromoCtx *ctx, const struct Prod *query_prod) {
     assert(ctx != NULL);
     assert(query_prod != NULL);
+    const struct Promo *promo = ctx->promo;
     if (promo->has_promo && prod_eq(query_prod, promo->target_prod) && ctx->triggered) {
         return promo->price_pct;
     }
