@@ -24,8 +24,8 @@ const char SPACES[] = " \t\n\v\f\r";
 
 static enum Result commands_handler(struct Store *store) {
     struct Promo *promo = store_promo(store);
-    struct Map *carts = store_carts(store);
-    struct Map *prods = store_prods(store);
+    struct Map   *carts = store_carts(store);
+    struct Map   *prods = store_prods(store);
     if (NULL_then_fuck(fgets(input_line, MAX_LINE_SIZ, stdin), FUCK_READING_LINE)) return FUCK;
     input_line[strcspn(input_line, "\n")] = '\0';  // remove `\n` from idiot `fgets`
     char *tok_state = NULL;
