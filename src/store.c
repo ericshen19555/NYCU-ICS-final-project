@@ -73,6 +73,7 @@ bool store_import(struct Store *store, FILE *fp) {
     assert(store != NULL);
     assert(fp != NULL);
     struct Map *prods = store_prods(store);
+    size_t batch_count = 0;
     while (fgets(file_line, MAX_LINE_SIZ, stdin) != NULL) {
         size_t len = strcspn(file_line, "\n");
         file_line[len] = '\0';
@@ -106,8 +107,9 @@ bool store_import(struct Store *store, FILE *fp) {
             free_batch(batch);  // ownership transfer failed
             return false;
         }
+        ++batch_count;
     }
-    printf("OK IMPORT %zu\n", 0);
+    printf("OK IMPORT %zu\n", batch_count);
     return true;
 }
 
