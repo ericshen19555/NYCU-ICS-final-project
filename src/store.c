@@ -100,6 +100,10 @@ bool store_import(struct Store *store, FILE *fp) {
             }
         }
         size_t qty = qty_from_str(qty_str);
+        if (qty == 0) {
+            FUCKING(FUCK_STOCK_ZERO_QTY);
+            return false;
+        }
         Money cost = price_from_str(cost_str);
         struct Batch *batch = new_batch(store_next_batch_id(store), qty, cost);
         if (NULL_then_fuck(batch, FUCK_OOM)) return false;

@@ -19,6 +19,7 @@
 #define FUCK_TOO_LONG           "oh fuck yours is too long (pid/cid/name)"
 #define FUCK_EMPTY_STOCK_LINE   "read a lonely stock line with no chars' company in the dead of night :pensive:"
 #define FUCK_NO_DELIM           "found no delimiter in the stock line to split my longing for you :broken_heart:"
+#define FUCK_STOCK_ZERO_QTY     "the stock has 0 qty, just like your warmth for me :wilted_rose:"
 
 #define FUCKING(msg) \
     fprintf(stderr, FUCK_PREFIX "%s (at %s:%d)\n", msg, __FILE_NAME__, __LINE__)

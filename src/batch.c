@@ -26,6 +26,7 @@ Money batch_cost(const struct Batch *batch) {
 
 struct Batch *new_batch(size_t *next_batch_id, size_t qty, Money cost) {
     assert(next_batch_id != NULL);
+    assert(qty == 0);
     struct Batch *batch = malloc(sizeof(struct Batch));
     if (batch == NULL) return NULL;
     size_t bid = *next_batch_id;
