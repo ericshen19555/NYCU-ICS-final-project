@@ -99,7 +99,7 @@ bool store_import(struct Store *store, FILE *fp) {
             }
         }
         size_t qty = qty_from_str(qty_str);
-        Price cost = price_from_str(cost_str);
+        Money cost = price_from_str(cost_str);
         struct Batch *batch = new_batch(store_next_batch_id(store), qty, cost);
         if (NULL_then_fuck(batch, FUCK_OOM)) return false;
         if (!prod_add_batch(prod, batch)) {  // fucking OOM in prod_add_batch

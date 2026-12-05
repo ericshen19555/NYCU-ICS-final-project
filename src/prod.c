@@ -17,7 +17,7 @@
 struct Prod {
     char pid[MAX_ID_SIZ];
     char name[MAX_NAME_SIZ];
-    Price price;  // -1: no price
+    Money price;  // -1: no price
     size_t stock;
     struct List *batches;  // List[Batch*]
 };
@@ -88,7 +88,7 @@ bool prod_available(const struct Prod *prod, size_t qty) {
     return true;
 }
 
-Price prod_subtotal(const struct Prod *prod, const struct PromoCtx *ctx, size_t qty) {
+Money prod_subtotal(const struct Prod *prod, const struct PromoCtx *ctx, size_t qty) {
     Percent P = promo_get_pct(ctx, prod);
     return (prod->price * qty * P + 50) / 100;
 }
@@ -102,10 +102,10 @@ bool prod_add_batch(struct Prod *prod, const struct Batch *batch) {
     return true;
 }
 
-void prod_set_price(struct Prod *prod, Price price) {
+void prod_set_price(struct Prod *prod, Money price) {
     assert(prod != NULL);
     prod->price = price;
-    printf("OK PRICE %s %" PRIPrice "\n", prod->pid, price);
+    printf("OK PRICE %s %" PRIMoney "\n", prod->pid, price);
 }
 
 void prod_query(const struct Prod *prod);  // TODO

@@ -11,7 +11,7 @@ size_t qty_from_str(char *qty_str) {
     return strtoull(qty_str, &endptr, 10);
 }
 
-Price price_from_str(char *price_str) {
+Money price_from_str(char *price_str) {
     // TODO: handle errors (FUCKING)
     char *endptr;
     errno = 0;

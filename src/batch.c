@@ -6,7 +6,7 @@
 struct Batch {
     size_t bid;
     size_t qty;
-    Price cost;
+    Money cost;
 };
 
 size_t batch_bid(const struct Batch *batch) {
@@ -19,12 +19,12 @@ size_t batch_qty(const struct Batch *batch) {
     return batch->qty;
 }
 
-Price batch_cost(const struct Batch *batch) {
+Money batch_cost(const struct Batch *batch) {
     assert(batch != NULL);
     return batch->cost;
 }
 
-struct Batch *new_batch(size_t *next_batch_id, size_t qty, Price cost) {
+struct Batch *new_batch(size_t *next_batch_id, size_t qty, Money cost) {
     assert(next_batch_id != NULL);
     struct Batch *batch = malloc(sizeof(struct Batch));
     if (batch == NULL) return NULL;

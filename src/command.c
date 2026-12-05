@@ -63,7 +63,7 @@ static enum Result commands_handler(struct Store *store) {
             char *pid = PARSE_ARG(), *price_str = PARSE_ARG();
             struct Prod *prod = find_prod(prods, pid);
             if (NULL_then_err(prod, ERR_NO_PROD)) break;
-            Price price = price_from_str(price_str);
+            Money price = price_from_str(price_str);
             prod_set_price(prod, price);
             break;
         }

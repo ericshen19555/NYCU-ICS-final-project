@@ -118,12 +118,12 @@ void cart_checkout(struct Cart *cart, struct Map *prods, struct Promo *promo) {
     }
 
     // Price
-    Price total = 0;
+    Money total = 0;
     for (struct MapEntry *entry = map_begin(mp); entry != map_end(mp); entry = map_entry_next(mp, entry)) {
         char *pid = map_entry_key(mp, entry);
         struct Prod *prod = prob_from_id(pid);
         size_t qty = map_entry_val(mp, entry);
-        Price subtotal = prod_subtotal(prod, ctx, qty);
+        Money subtotal = prod_subtotal(prod, ctx, qty);
         total += subtotal;
     }
 
@@ -132,6 +132,6 @@ void cart_checkout(struct Cart *cart, struct Map *prods, struct Promo *promo) {
     // TODO: Gifts   -> gift.h ?
 
     // TODO:
-    // Price profit = total - cost - gift_cost
+    // Money profit = total - cost - gift_cost
     // Add TOTAL, COST and the gift cost to the accumulated revenue, cost of goods sold and gift cost. -> store.h ?
 }
