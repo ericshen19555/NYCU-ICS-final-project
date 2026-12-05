@@ -13,9 +13,11 @@
 #define MAX_LINE_LEN 128
 #define MAX_LINE_SIZ (MAX_LINE_LEN + 2)
 
-#define PARSE_ARG(x) \
-    char *x = strtok_r(NULL, SPACES, &tok_state); \
-    if (NULL_then_fuck(x, FUCK_INPUT_ARGUMENT)) return FUCK;
+#define PARSE_ARG() ({                                              \
+    char *_tok = strtok_r(NULL, SPACES, &tok_state);                \
+    if (NULL_then_fuck((_tok), FUCK_INPUT_ARGUMENT)) return FUCK;   \
+    _tok;                                                           \
+})
 
 char input_line[MAX_LINE_SIZ];
 const char SPACES[] = " \t\n\v\f\r";
@@ -40,7 +42,7 @@ static enum Result commands_handler(struct Store *store) {
             break;
         }
         case CMD_PRICE: {
-            PARSE_ARG(pid); PARSE_ARG(price_str);
+            char *pid = PARSE_ARG(), *price_str = PARSE_ARG();
             struct Prod *prod = find_prod(prods, pid);
             if (NULL_then_err(prod, ERR_NO_PROD)) break;
             Price price = price_from_str(price_str);
@@ -48,7 +50,7 @@ static enum Result commands_handler(struct Store *store) {
             break;
         }
         case CMD_PROMO: {
-            PARSE_ARG(Aid); PARSE_ARG(N_str); PARSE_ARG(Bid); PARSE_ARG(P_str);
+            char *Aid = PARSE_ARG(), *N_str = PARSE_ARG(), *Bid = PARSE_ARG(), *P_str = PARSE_ARG();
             if (prod_equal_pid(Aid, Bid)) {
                 FUCKING(FUCK_PROMO_SAME_PROD);
                 return FUCK;
@@ -63,7 +65,7 @@ static enum Result commands_handler(struct Store *store) {
             break;
         }
         case CMD_CART: {
-            PARSE_ARG(cid);
+            char *cid = PARSE_ARG();
             struct Cart *cart = new_cart(cid);
             if (cart == NULL) return FUCK;  // fucking in new_cart
             struct MapEntry *cart_entry = map_assign(carts, cart_id(cart), cart);
@@ -74,7 +76,7 @@ static enum Result commands_handler(struct Store *store) {
             break;
         }
         case CMD_ADD: {
-            PARSE_ARG(cid); PARSE_ARG(pid); PARSE_ARG(qty_str);
+            char *cid = PARSE_ARG(), *pid = PARSE_ARG(), *qty_str = PARSE_ARG();
             struct Cart *cart = find_cart(carts, cid);
             if (NULL_then_err(cart, ERR_NO_CART)) break;
             struct Prod *prod = find_prod(prods, pid);
@@ -84,14 +86,14 @@ static enum Result commands_handler(struct Store *store) {
             break;
         }
         case CMD_CHECKOUT: {
-            PARSE_ARG(cid);
+            char *cid = PARSE_ARG();
             struct Cart *cart = find_cart(carts, cid);
             if (NULL_then_err(cart, ERR_NO_CART)) break;
             cart_checkout(cart, prods, promo);
             break;
         }
         case CMD_QUERY: {
-            PARSE_ARG(pid);
+            char *pid = PARSE_ARG();
             struct Prod *prod = find_prod(prods, pid);
             if (NULL_then_err(prod, ERR_NO_PROD)) break;
             prod_query(prod);
