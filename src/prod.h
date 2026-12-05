@@ -1,9 +1,9 @@
 #pragma once
 #include "batch.h"
-#include "promotion.h"
 #include "valuation.h"
 
 struct Prod;
+struct PromoCtx;  // promotion.h
 
 uint64_t prod_hash_pid(const void *pid);
 int prod_cmp_pid(const void *pid1, const void *pid2);
