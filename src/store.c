@@ -1,12 +1,20 @@
 #include "common.h"
 #include "store.h"
 
+#include <string.h>
 #include "cart.h"
 #include "prod.h"
+#include "batch.h"
 #include "promotion.h"
 #include "data_struct/map.h"
 
+#define MAX_LINE_LEN 128
+#define MAX_LINE_SIZ (MAX_LINE_LEN + 2)
+
+char file_line[MAX_LINE_SIZ];
+
 struct Store {
+    size_t next_batch_id;
     struct Promo *promo;
     struct Map *carts;  // Map[cid*, cart*]
     struct Map *prods;  // Map[pid*, prod*]
@@ -25,6 +33,7 @@ struct Store *new_store() {
         return NULL;
     }
     *store = (struct Store){
+        .next_batch_id = 1,
         .promo = promo,
         .carts = carts,
         .prods = prods,
@@ -40,6 +49,11 @@ void free_store(struct Store *store) {
     free(store);
 }
 
+size_t *store_next_batch_id(const struct Store *store) {
+    assert(store != NULL);
+    return &store->next_batch_id;
+}
+
 struct Promo *store_promo(const struct Store *store) {
     assert(store != NULL);
     return store->promo;
@@ -53,6 +67,48 @@ struct Map   *store_carts(const struct Store *store) {
 struct Map   *store_prods(const struct Store *store) {
     assert(store != NULL);
     return store->prods;
+}
+
+bool store_import(struct Store *store, FILE *fp) {
+    assert(store != NULL);
+    assert(fp != NULL);
+    struct Map *prods = store_prods(store);
+    while (fgets(file_line, MAX_LINE_SIZ, stdin) != NULL) {
+        size_t len = strcspn(file_line, "\n");
+        file_line[len] = '\0';
+        if (len == 0) {
+            FUCKING(FUCK_EMPTY_STOCK_LINE);
+            return false;
+        }
+        char *sep = NULL;
+        char *pid = file_line;
+        if (NULL_then_fuck(sep = strstr(pid, "###"), FUCK_NO_DELIM)) return false;
+        char *name = sep + 3;
+        if (NULL_then_fuck(sep = strstr(name, "@@@"), FUCK_NO_DELIM)) return false;
+        char *qty_str = sep + 3;
+        if (NULL_then_fuck(sep = strstr(qty_str, "&&&"), FUCK_NO_DELIM)) return false;
+        char *cost_str = sep + 3;
+
+        struct Prod *prod = find_prod(prods, pid);
+        if (prod == NULL) {
+            prod = new_prod(pid, name);
+            if (NULL_then_fuck(prod, FUCK_OOM)) return false;
+            if (NULL_then_fuck(map_insert(prods, prod_id(prod), prod), FUCK_OOM)) {
+                free_prod(prod);
+                return false;
+            }
+        }
+        size_t qty = qty_from_str(qty_str);
+        Price cost = price_from_str(cost_str);
+        struct Batch *batch = new_batch(store_next_batch_id(store), qty, cost);
+        if (NULL_then_fuck(batch, FUCK_OOM)) return false;
+        if (!prod_add_batch(prod, batch)) {  // fucking OOM in prod_add_batch
+            free_batch(batch);  // ownership transfer failed
+            return false;
+        }
+    }
+    printf("OK IMPORT %zu\n", 0);
+    return true;
 }
 
 bool store_save(const struct Store *store, FILE *fp) {

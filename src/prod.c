@@ -52,7 +52,7 @@ struct Prod *new_prod(const char *pid, const char *name) {
     assert(name != NULL);
     struct Prod *prod = malloc(sizeof(struct Prod));
     if (NULL_then_fuck(prod, FUCK_OOM)) return NULL;
-    struct List *lst = new_list(sizeof(struct Batch *), NULL);  // TOOD: batch free function ?
+    struct List *lst = new_list(sizeof(struct Batch *), free_batch);
     if (NULL_then_fuck(lst, FUCK_OOM)) return NULL;
     if (strlcpy_overflow_then_fuck(prod->pid,  pid,  sizeof(prod->pid))
      || strlcpy_overflow_then_fuck(prod->name, name, sizeof(prod->name))) {
@@ -93,7 +93,14 @@ Price prod_subtotal(const struct Prod *prod, const struct PromoCtx *ctx, size_t 
     return (prod->price * qty * P + 50) / 100;
 }
 
-// TODO: new batch ?
+// Transfers ownership of `batch` to `prod` on success
+bool prod_add_batch(struct Prod *prod, const struct Batch *batch) {
+    assert(prod != NULL);
+    assert(batch != NULL);
+    prod->stock += batch_qty(batch);
+    if (NULL_then_fuck(list_push_back(prod->batches, &batch), FUCK_OOM)) return false;
+    return true;
+}
 
 void prod_set_price(struct Prod *prod, Price price) {
     assert(prod != NULL);

@@ -54,8 +54,9 @@ static enum Result commands_handler(struct Store *store) {
             enum FileOpenState state = file_open(file_path, "r", &fp);
             if (state == FILE_PATH_NULL)   return FUCK;
             if (state == FILE_OPEN_FAILED) break;
-            // TODO: IMPORT (from stock) -> get prod by id -> batch.h
-            printf("OK IMPORT ");
+            bool status = store_import(store, fp);  // fucking in store_import
+            fclose(fp);
+            if (!status) return FUCK;
             break;
         }
         case CMD_PRICE: {

@@ -17,6 +17,8 @@
 #define FUCK_PROMO_SAME_PROD    "fuck the same products during promotion"
 #define FUCK_PROMO_NO_PROD      "can't find the product to fuck during promotion"
 #define FUCK_TOO_LONG           "oh fuck yours is too long (pid/cid/name)"
+#define FUCK_EMPTY_STOCK_LINE   "read a lonely stock line with no chars' company in the dead of night :pensive:"
+#define FUCK_NO_DELIM           "found no delimiter in the stock line to split my longing for you :broken_heart:"
 
 #define FUCKING(msg) \
     fprintf(stderr, FUCK_PREFIX "%s (at %s:%d)\n", msg, __FILE_NAME__, __LINE__)
