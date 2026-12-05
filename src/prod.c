@@ -102,10 +102,26 @@ bool prod_add_batch(struct Prod *prod, const struct Batch *batch) {
     return true;
 }
 
+// TODO: prod_take_batch
+
 void prod_set_price(struct Prod *prod, Money price) {
     assert(prod != NULL);
     prod->price = price;
     printf("OK PRICE %s %" PRIMoney "\n", prod->pid, price);
 }
 
-void prod_query(const struct Prod *prod);  // TODO
+void prod_query(const struct Prod *prod) {
+    assert(prod != NULL);
+    if (prod->price == -1) {
+        printf("QUERY %s %s price=none stock=%zu\n", prod_id(prod), prod_name(prod), prod->stock);
+    } else {
+        printf("QUERY %s %s price=%d stock=%zu\n", prod_id(prod), prod_name(prod), prod->price, prod->stock);
+    }
+    if (prod->stock == 0) return;
+    const struct ListNode *begin = map_begin(prod->batches);
+    const struct ListNode *end = map_end(prod->batches);
+    for (struct ListNode *node = begin; node != end; node = list_node_next(node)) {
+        const struct Batch *batch = list_node_data(node);
+        printf("  #%zu qty=%zu cost=%d\n", batch_bid(batch), batch_qty(batch), batch_cost(batch));
+    }
+}
