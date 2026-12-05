@@ -45,12 +45,12 @@ struct Promo *store_promo(const struct Store *store) {
     return store->promo;
 }
 
-struct Map *store_carts(const struct Store *store) {
+struct Map   *store_carts(const struct Store *store) {
     assert(store != NULL);
     return store->carts;
 }
 
-struct Map *store_prods(const struct Store *store) {
+struct Map   *store_prods(const struct Store *store) {
     assert(store != NULL);
     return store->prods;
 }
