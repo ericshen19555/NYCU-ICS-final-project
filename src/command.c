@@ -22,6 +22,20 @@
 char input_line[MAX_LINE_SIZ];
 const char SPACES[] = " \t\n\v\f\r";
 
+enum FileOpenState {
+    FILE_OK,
+    FILE_PATH_NULL,
+    FILE_OPEN_FAILED
+};
+
+static enum FileOpenState file_open(const char *file_path, const char *mode, FILE **out_fp) {
+    if (NULL_then_fuck(file_path, FUCK_INPUT_ARGUMENT)) return FILE_PATH_NULL;
+    FILE *fp = fopen(file_path, mode);
+    if (NULL_then_err(fp, ERR_FILE_OPEN)) return FILE_OPEN_FAILED;
+    *out_fp = fp;
+    return FILE_OK;
+}
+
 static enum Result commands_handler(struct Store *store) {
     struct Promo *promo = store_promo(store);
     struct Map   *carts = store_carts(store);
@@ -36,7 +50,10 @@ static enum Result commands_handler(struct Store *store) {
     switch (res->id) {
         case CMD_IMPORT: {
             char *file_path = tok_state; tok_state = NULL;
-            if (NULL_then_fuck(file_path, FUCK_INPUT_ARGUMENT)) return FUCK;
+            FILE *fp = NULL;
+            enum FileOpenState state = file_open(file_path, "r", &fp);
+            if (state == FILE_PATH_NULL)   return FUCK;
+            if (state == FILE_OPEN_FAILED) break;
             // TODO: IMPORT (from stock) -> get prod by id -> batch.h
             printf("OK IMPORT ");
             break;
@@ -105,9 +122,10 @@ static enum Result commands_handler(struct Store *store) {
         }
         case CMD_SAVE: {
             char *file_path = tok_state; tok_state = NULL;
-            if (NULL_then_fuck(file_path, FUCK_INPUT_ARGUMENT)) return FUCK;
-            FILE *fp = fopen(file_path, "w");
-            if (NULL_then_err(fp, ERR_FILE_OPEN)) break;
+            FILE *fp = NULL;
+            enum FileOpenState state = file_open(file_path, "w", &fp);
+            if (state == FILE_PATH_NULL)   return FUCK;
+            if (state == FILE_OPEN_FAILED) break;
             bool status = store_save(store, fp);
             fclose(fp);
             (void)status;
@@ -115,9 +133,10 @@ static enum Result commands_handler(struct Store *store) {
         }
         case CMD_LOAD: {
             char *file_path = tok_state; tok_state = NULL;
-            if (NULL_then_fuck(file_path, FUCK_INPUT_ARGUMENT)) return FUCK;
-            FILE *fp = fopen(file_path, "r");
-            if (NULL_then_err(fp, ERR_FILE_OPEN)) break;
+            FILE *fp = NULL;
+            enum FileOpenState state = file_open(file_path, "r", &fp);
+            if (state == FILE_PATH_NULL)   return FUCK;
+            if (state == FILE_OPEN_FAILED) break;
             bool status = store_load(store, fp);
             fclose(fp);
             (void)status;
