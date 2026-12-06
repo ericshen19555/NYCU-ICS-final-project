@@ -51,6 +51,7 @@ struct Cart *new_cart(const char *cid) {
         free_cart(cart);
         return NULL;
     }
+    return cart;
 }
 
 void free_cart(struct Cart *cart) {

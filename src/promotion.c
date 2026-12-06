@@ -29,6 +29,7 @@ struct Promo *new_promo() {
         .target_prod = NULL, 
         .price_pct = 0
     };
+    return promo;
 }
 
 void free_promo(struct Promo *promo) {
