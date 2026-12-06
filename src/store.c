@@ -2,6 +2,7 @@
 #include "store.h"
 
 #include <string.h>
+#include <stdlib.h>
 #include "cart.h"
 #include "prod.h"
 #include "batch.h"

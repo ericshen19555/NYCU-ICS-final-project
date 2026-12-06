@@ -1,9 +1,11 @@
 #include "map.h"
+
 #include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>
+#include "linked_list.h"
 
 #define ALIGN_UP(n, align) (((n) + (align) - 1) & ~((align) - 1))
 #define FIB_HASH_64 UINT64_C(0x9E3779B97F4A7C15)

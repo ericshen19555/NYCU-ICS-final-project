@@ -2,6 +2,8 @@
 #include "common.h"
 #include "prod.h"
 
+struct Promo;
+
 struct Cart;
 
 uint64_t cart_hash_cid(const void *cid);

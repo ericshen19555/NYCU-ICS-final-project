@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdio.h>
 #include "promotion.h"
 #include "data_struct/map.h"
 

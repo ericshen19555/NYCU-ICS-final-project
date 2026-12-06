@@ -1,5 +1,8 @@
-#include "prod.h"
+#pragma once
 #include "valuation.h"
+
+struct Prod;
+struct Cart;
 
 struct Promo;
 struct PromoCtx;

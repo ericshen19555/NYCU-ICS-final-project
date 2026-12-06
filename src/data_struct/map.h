@@ -1,6 +1,7 @@
 #pragma once
+#include <stddef.h>
 #include <stdint.h>
-#include "linked_list.h"
+#include <stdbool.h>
 
 typedef uint64_t (*MapHashFn)(const void *key);
 typedef bool (*MapEqualFn)(const void *key1, const void *key2);

@@ -2,6 +2,8 @@
 #include "command.h"
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "command_hash/command_hash.h"
 #include "store.h"
 #include "cart.h"

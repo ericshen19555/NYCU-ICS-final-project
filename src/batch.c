@@ -1,6 +1,7 @@
 #include "common.h"
 #include "valuation.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 struct Batch {

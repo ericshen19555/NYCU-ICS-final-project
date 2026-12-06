@@ -8,6 +8,7 @@
 #include "data_struct/linked_list.h"
 #include "data_struct/map.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define MAX_ID_LEN 15

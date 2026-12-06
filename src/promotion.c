@@ -1,6 +1,7 @@
 #include "common.h"
 #include "promotion.h"
 
+#include <stdlib.h>
 #include "prod.h"
 #include "cart.h"
 #include "valuation.h"
