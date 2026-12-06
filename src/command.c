@@ -70,8 +70,8 @@ static enum LoopAction commands_handler(struct Store *store) {
                 FUCKING(FUCK_PROMO_SAME_PROD);
                 return LOOP_FUCK;
             }
-            struct Prod *A = map_entry_val(prods, Aid);
-            struct Prod *B = map_entry_val(prods, Bid);
+            struct Prod *A = find_prod(prods, Aid);
+            struct Prod *B = find_prod(prods, Bid);
             if (NULL_then_fuck(A, FUCK_PROMO_NO_PROD)) return LOOP_FUCK;
             if (NULL_then_fuck(B, FUCK_PROMO_NO_PROD)) return LOOP_FUCK;
             size_t N = qty_from_str(N_str);
