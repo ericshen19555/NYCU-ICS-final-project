@@ -20,4 +20,5 @@ Money price_from_str(char *price_str) {
 
 void report(struct Map *prods) {
     // TODO
+    (void)prods;
 }

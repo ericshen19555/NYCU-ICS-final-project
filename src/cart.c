@@ -129,6 +129,7 @@ void cart_checkout(struct Cart *cart, struct Map *prods, struct Promo *promo) {
         Money subtotal = prod_subtotal(prod, ctx, qty);
         total += subtotal;
     }
+    (void)total;
 
     // Take stock
     Money cost = 0;
@@ -138,8 +139,10 @@ void cart_checkout(struct Cart *cart, struct Map *prods, struct Promo *promo) {
         struct Prod *prod = prob_from_id(pid);
         cost += prod_take_batch_qty(prod, qty);
     }
+    (void)cost;
 
     // TODO: Gifts   -> gift.h ?
+    (void)prods;
 
     // TODO:
     // Money profit = total - cost - gift_cost
