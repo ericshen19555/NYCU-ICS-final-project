@@ -19,6 +19,7 @@ static struct ListNode *new_list_node(size_t _elem_size) {
     struct ListNode *node = malloc(sizeof(struct ListNode) + _elem_size);
     if (node == NULL) return NULL;
     node->prev = node->next = NULL;
+    memset(node->data, 0, _elem_size);
     return node;
 }
 

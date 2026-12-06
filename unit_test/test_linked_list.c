@@ -261,6 +261,13 @@ Test(linked_list_ptr, emplace) {
     cr_assert_eq(**(int **)list_back(lst), 300);
 }
 
+Test(linked_list_ptr, emplace_noinit_erase) {
+    struct ListNode *n_back = list_emplace_back(lst);
+    cr_assert_not_null(n_back);
+    list_erase(lst, n_back);
+    cr_assert_eq(list_size(lst), 0);
+}
+
 Test(linked_list, splice_cross_list) {
     struct List *src = new_list(sizeof(int), NULL);
     cr_assert_not_null(src);
