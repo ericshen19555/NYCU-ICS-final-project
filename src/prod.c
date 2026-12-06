@@ -109,8 +109,9 @@ Money prod_take_batch_qty(struct Prod *prod, size_t qty) {
     Money cost = 0;
     while (qty) {
         struct Batch *batch = list_front(prod->batches);
-        size_t sub = min(batch_qty(batch), qty);
+        size_t sub = batch_qty(batch);
         assert(sub);
+        if (qty < sub) sub = qty;
         qty -= sub;
         cost += batch_take_qty(batch, sub);
         if (batch_qty(batch) == 0) {
