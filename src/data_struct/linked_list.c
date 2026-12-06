@@ -99,14 +99,14 @@ static struct ListNode *list_unlink(struct ListNode *node) {
     return list_node_next(node);
 }
 
-struct ListNode *list_insert(struct List *lst, struct ListNode *next_node, const void *data) {
+struct ListNode *list_insert(struct List *lst, struct ListNode *next_node, const void *value) {
     assert(lst != NULL);
     assert(next_node != NULL);
-    assert(data != NULL);
+    assert(value != NULL);
     struct ListNode *new_node = new_list_node(lst->_elem_size);
     if (new_node == NULL) return NULL;
     ++lst->_size;
-    memcpy(list_node_data(new_node), data, lst->_elem_size);
+    memcpy(list_node_data(new_node), value, lst->_elem_size);
     list_link(new_node, next_node);
     return new_node;
 }
@@ -141,12 +141,12 @@ struct ListNode *list_detach(struct List *lst, struct ListNode *node) {
     return ret;
 }
 
-struct ListNode *list_push_front(struct List *lst, const void *data) {
-    return list_insert(lst, list_begin(lst), data);
+struct ListNode *list_push_front(struct List *lst, const void *value) {
+    return list_insert(lst, list_begin(lst), value);
 }
 
-struct ListNode *list_push_back(struct List *lst, const void *data) {
-    return list_insert(lst, list_end(lst), data);
+struct ListNode *list_push_back(struct List *lst, const void *value) {
+    return list_insert(lst, list_end(lst), value);
 }
 
 struct ListNode *list_emplace_front(struct List *lst) {

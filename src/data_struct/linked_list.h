@@ -21,13 +21,13 @@ struct ListNode *list_end(const struct List *lst);
 void *list_front(const struct List *lst);
 void *list_back(const struct List *lst);
 
-struct ListNode *list_insert(struct List *lst, struct ListNode *next_node, const void *data);  // return new node or NULL if failed
+struct ListNode *list_insert(struct List *lst, struct ListNode *next_node, const void *value);  // return new node or NULL if failed
 struct ListNode *list_emplace(struct List *lst, struct ListNode *next_node);  // return new node or NULL if failed
 struct ListNode *list_erase(struct List *lst, struct ListNode *node);  // return next node or list end
 struct ListNode *list_detach(struct List *lst, struct ListNode *node);  // return next node or list end, never frees data
 
-struct ListNode *list_push_front(struct List *lst, const void *data);  // return new node or NULL if failed
-struct ListNode *list_push_back(struct List *lst, const void *data);  // return new node or NULL if failed
+struct ListNode *list_push_front(struct List *lst, const void *value);  // return new node or NULL if failed
+struct ListNode *list_push_back(struct List *lst, const void *value);  // return new node or NULL if failed
 struct ListNode *list_emplace_front(struct List *lst);  // return new node or NULL if failed
 struct ListNode *list_emplace_back(struct List *lst);  // return new node or NULL if failed
 struct ListNode *list_pop_front(struct List *lst);  // return next node or list end
