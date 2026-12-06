@@ -67,6 +67,7 @@ struct Cart *find_cart(struct Map *carts, char *cid) {
 bool cart_add(struct Cart *cart, const struct Prod *prod, size_t qty) {
     assert(cart != NULL);
     assert(prod != NULL);
+    assert(qty != 0);
     struct Map *mp = cart->prod_counter;
     struct MapEntry *entry = map_find(mp, prod_id(prod));
     if (entry == map_end(mp)) {

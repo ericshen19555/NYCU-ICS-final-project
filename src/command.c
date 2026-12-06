@@ -100,6 +100,10 @@ static enum Result commands_handler(struct Store *store) {
             struct Prod *prod = find_prod(prods, pid);
             if (NULL_then_err(prod, ERR_NO_PROD)) break;
             size_t qty = qty_from_str(qty_str);
+            if (qty == 0) {
+                FUCKING(FUCK_ZERO_QTY);
+                return FUCK;
+            }
             if (!cart_add(cart, prod, qty)) return FUCK;  // fucking OOM in cart_add
             break;
         }

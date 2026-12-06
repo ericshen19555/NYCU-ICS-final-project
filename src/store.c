@@ -101,7 +101,7 @@ bool store_import(struct Store *store, FILE *fp) {
         }
         size_t qty = qty_from_str(qty_str);
         if (qty == 0) {
-            FUCKING(FUCK_STOCK_ZERO_QTY);
+            FUCKING(FUCK_ZERO_QTY);
             return false;
         }
         Money cost = price_from_str(cost_str);
