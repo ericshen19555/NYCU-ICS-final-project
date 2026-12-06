@@ -75,7 +75,7 @@ Test(linked_list, pop_front_back) {
     list_push_back(lst, &c);
     cr_assert_eq(list_size(lst), 3);
 
-    cr_assert_eq(list_pop_back(lst), list_end(lst));
+    list_pop_back(lst);
     cr_assert_not(list_empty(lst));
     cr_assert_eq(list_size(lst), 2);
     cr_assert_eq(*(int *)list_front(lst), a);
@@ -88,7 +88,7 @@ Test(linked_list, pop_front_back) {
     cr_assert_eq(*(int *)list_front(lst), b);
     cr_assert_eq(*(int *)list_back(lst), b);
 
-    cr_assert_eq(list_pop_back(lst), list_end(lst));
+    list_pop_back(lst);
     cr_assert(list_empty(lst));
     cr_assert_eq(list_size(lst), 0);
 }
@@ -379,7 +379,7 @@ Test(linked_list, boundary_operations) {
 
     /* Single-element pop_back -> empty */
     list_push_front(lst, &b);
-    cr_assert_eq(list_pop_back(lst), list_end(lst));
+    list_pop_back(lst);
     cr_assert(list_empty(lst));
     cr_assert_eq(list_size(lst), 0);
 

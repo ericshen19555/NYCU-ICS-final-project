@@ -31,7 +31,7 @@ struct ListNode *list_push_back(struct List *lst, const void *data);  // return 
 struct ListNode *list_emplace_front(struct List *lst);  // return new node or NULL if failed
 struct ListNode *list_emplace_back(struct List *lst);  // return new node or NULL if failed
 struct ListNode *list_pop_front(struct List *lst);  // return next node or list end
-struct ListNode *list_pop_back(struct List *lst);  // return next node or list end
+void             list_pop_back(struct List *lst);
 
 void list_splice(struct List *dst, struct ListNode *next_node, struct List *src, struct ListNode *node);
 void list_sort(struct List *lst, ListCmpFn cmp);

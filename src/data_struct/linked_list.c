@@ -161,8 +161,8 @@ struct ListNode *list_pop_front(struct List *lst) {
     return list_erase(lst, list_begin(lst));
 }
 
-struct ListNode *list_pop_back(struct List *lst) {
-    return list_erase(lst, list_node_prev(list_end(lst)));
+void list_pop_back(struct List *lst) {
+    list_erase(lst, list_node_prev(list_end(lst)));
 }
 
 void list_splice(struct List *dst, struct ListNode *next_node, struct List *src, struct ListNode *node) {
