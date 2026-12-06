@@ -52,7 +52,7 @@ void free_store(struct Store *store) {
 
 size_t *store_next_batch_id(const struct Store *store) {
     assert(store != NULL);
-    return &store->next_batch_id;
+    return (size_t *)(&store->next_batch_id);
 }
 
 struct Promo *store_promo(const struct Store *store) {
