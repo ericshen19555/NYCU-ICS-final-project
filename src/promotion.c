@@ -74,7 +74,7 @@ Percent promo_get_pct(const struct PromoCtx *ctx, const struct Prod *query_prod)
     assert(ctx != NULL);
     assert(query_prod != NULL);
     const struct Promo *promo = ctx->promo;
-    if (promo->has_promo && prod_eq(query_prod, promo->target_prod) && ctx->triggered) {
+    if (promo->has_promo && (query_prod == promo->target_prod) && ctx->triggered) {
         return promo->price_pct;
     }
     return (Percent)100;
