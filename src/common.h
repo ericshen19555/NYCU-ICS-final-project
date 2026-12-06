@@ -4,4 +4,4 @@
 #include <stddef.h>
 #include <assert.h>
 
-#include "errors.h"
+#include "error.h"
