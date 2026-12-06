@@ -38,5 +38,11 @@
 #define ERRING_PID(msg, pid) \
     fprintf(stdout, ERR_PREFIX "%s %s\n", msg, pid)
 
+enum Result {
+    RES_OK,
+    RES_ERR,
+    RES_FUCK
+};
+
 bool NULL_then_fuck(const void *ptr, const char *FUCK_msg);
 bool NULL_then_err (const void *ptr, const char *ERR_msg);

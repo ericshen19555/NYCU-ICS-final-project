@@ -69,7 +69,7 @@ struct Map   *store_prods(const struct Store *store) {
     return store->prods;
 }
 
-bool store_import(struct Store *store, FILE *fp) {
+enum Result store_import(struct Store *store, FILE *fp) {
     assert(store != NULL);
     assert(fp != NULL);
     struct Map *prods = store_prods(store);
@@ -79,56 +79,58 @@ bool store_import(struct Store *store, FILE *fp) {
         file_line[len] = '\0';
         if (len == 0) {
             FUCKING(FUCK_EMPTY_STOCK_LINE);
-            return false;
+            return RES_FUCK;
         }
         char *sep = NULL;
         char *pid = file_line;
-        if (NULL_then_fuck(sep = strstr(pid, "###"), FUCK_NO_DELIM)) return false;
+        if (NULL_then_fuck(sep = strstr(pid, "###"), FUCK_NO_DELIM)) return RES_FUCK;
         char *name = sep + 3;
-        if (NULL_then_fuck(sep = strstr(name, "@@@"), FUCK_NO_DELIM)) return false;
+        if (NULL_then_fuck(sep = strstr(name, "@@@"), FUCK_NO_DELIM)) return RES_FUCK;
         char *qty_str = sep + 3;
-        if (NULL_then_fuck(sep = strstr(qty_str, "&&&"), FUCK_NO_DELIM)) return false;
+        if (NULL_then_fuck(sep = strstr(qty_str, "&&&"), FUCK_NO_DELIM)) return RES_FUCK;
         char *cost_str = sep + 3;
 
         struct Prod *prod = find_prod(prods, pid);
         if (prod == NULL) {
             prod = new_prod(pid, name);
-            if (NULL_then_fuck(prod, FUCK_OOM)) return false;
+            if (NULL_then_fuck(prod, FUCK_OOM)) return RES_FUCK;
             if (NULL_then_fuck(map_insert(prods, prod_id(prod), prod), FUCK_OOM)) {
                 free_prod(prod);
-                return false;
+                return RES_FUCK;
             }
         }
         size_t qty = qty_from_str(qty_str);
         if (qty == 0) {
             FUCKING(FUCK_ZERO_QTY);
-            return false;
+            return RES_FUCK;
         }
         Money cost = price_from_str(cost_str);
         struct Batch *batch = new_batch(store_next_batch_id(store), qty, cost);
-        if (NULL_then_fuck(batch, FUCK_OOM)) return false;
-        if (!prod_add_batch(prod, batch)) {  // fucking OOM in prod_add_batch
+        if (NULL_then_fuck(batch, FUCK_OOM)) return RES_FUCK;
+        enum Result res = prod_add_batch(prod, batch);
+        if (res == RES_FUCK) {  // fucking OOM in prod_add_batch
             free_batch(batch);  // ownership transfer failed
-            return false;
+            return RES_FUCK;
         }
+        assert(res == RES_OK);
         ++batch_count;
     }
     printf("OK IMPORT %zu\n", batch_count);
-    return true;
+    return RES_OK;
 }
 
-bool store_save(const struct Store *store, FILE *fp) {
+enum Result store_save(const struct Store *store, FILE *fp) {
     assert(store != NULL);
     assert(fp != NULL);
     // TODO
     puts("OK SAVE");
-    return true;
+    return RES_OK;
 }
 
-bool store_load(struct Store *store, FILE *fp) {
+enum Result store_load(struct Store *store, FILE *fp) {
     assert(store != NULL);
     assert(fp != NULL);
     // TODO
     puts("OK LOAD");
-    return true;
+    return RES_OK;
 }

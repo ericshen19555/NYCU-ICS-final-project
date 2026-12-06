@@ -13,6 +13,6 @@ struct Promo *store_promo(const struct Store *store);
 struct Map   *store_carts(const struct Store *store);
 struct Map   *store_prods(const struct Store *store);
 
-bool store_import(struct Store *store, FILE *fp);
-bool store_save(const struct Store *store, FILE *fp);
-bool store_load(struct Store *store, FILE *fp);
+enum Result store_import(struct Store *store, FILE *fp);
+enum Result store_save(const struct Store *store, FILE *fp);
+enum Result store_load(struct Store *store, FILE *fp);

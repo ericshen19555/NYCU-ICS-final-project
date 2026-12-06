@@ -1,7 +1,7 @@
 #pragma once
 
-enum Result {
-    OK, FUCK, QUIT
+enum LoopAction {
+    LOOP_OK, LOOP_FUCK, LOOP_QUIT
 };
 
-enum Result command_loop(void);
+enum LoopAction command_loop(void);

@@ -2,6 +2,6 @@
 #include "command.h"
 
 int main(void) {
-    enum Result res = command_loop();
-    return (res == QUIT) ? 0 : 1;
+    enum LoopAction res = command_loop();
+    return (res == LOOP_QUIT) ? 0 : 1;
 }

@@ -94,12 +94,12 @@ Money prod_subtotal(const struct Prod *prod, const struct PromoCtx *ctx, size_t 
 }
 
 // Transfers ownership of `batch` to `prod` on success
-bool prod_add_batch(struct Prod *prod, const struct Batch *batch) {
+enum Result prod_add_batch(struct Prod *prod, const struct Batch *batch) {
     assert(prod != NULL);
     assert(batch != NULL);
     prod->stock += batch_qty(batch);
-    if (NULL_then_fuck(list_push_back(prod->batches, &batch), FUCK_OOM)) return false;
-    return true;
+    if (NULL_then_fuck(list_push_back(prod->batches, &batch), FUCK_OOM)) return RES_FUCK;
+    return RES_OK;
 }
 
 Money prod_take_batch_qty(struct Prod *prod, size_t qty) {
