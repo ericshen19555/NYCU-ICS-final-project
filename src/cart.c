@@ -112,10 +112,7 @@ void cart_checkout(struct Cart *cart, struct Map *prods, struct Promo *promo) {
         char *pid = map_entry_key(mp, entry);
         size_t qty = map_entry_val(mp, entry);
         struct Prod *prod = prob_from_id(pid);
-        if (!prod_available(prod, qty)) {  // ERRING in prod
-            // TODO: close cart
-            return;
-        }
+        if (!prod_available(prod, qty)) return;  // ERRING in prod
     }
 
     // Price

@@ -112,6 +112,7 @@ static enum Result commands_handler(struct Store *store) {
             struct Cart *cart = find_cart(carts, cid);
             if (NULL_then_err(cart, ERR_NO_CART)) break;
             cart_checkout(cart, prods, promo);
+            map_erase(carts, cid);  // close (free) the cart
             break;
         }
         case CMD_QUERY: {
