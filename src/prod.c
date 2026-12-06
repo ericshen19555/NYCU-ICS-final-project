@@ -141,9 +141,9 @@ void prod_query(const struct Prod *prod) {
         printf("QUERY %s %s price=%d stock=%zu\n", prod_id(prod), prod_name(prod), prod->price, prod->stock);
     }
     if (prod->stock == 0) return;
-    const struct ListNode *begin = map_begin(prod->batches);
-    const struct ListNode *end = map_end(prod->batches);
-    for (struct ListNode *node = begin; node != end; node = list_node_next(node)) {
+    const struct ListNode *begin = list_begin(prod->batches);
+    const struct ListNode *end = list_end(prod->batches);
+    for (const struct ListNode *node = begin; node != end; node = list_node_next(node)) {
         const struct Batch *batch = list_node_data(node);
         printf("  #%zu qty=%zu cost=%d\n", batch_bid(batch), batch_qty(batch), batch_cost(batch));
     }
