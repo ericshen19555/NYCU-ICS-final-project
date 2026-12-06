@@ -57,8 +57,7 @@ struct List *new_list(size_t elem_size, ListFreeFn free_fn) {
 }
 
 bool list_empty(const struct List *lst) {
-    assert(lst != NULL);
-    return list_begin(lst) == list_end(lst);
+    return list_size(lst) == 0;
 }
 
 size_t list_size(const struct List *lst) {
