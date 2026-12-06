@@ -128,7 +128,14 @@ void cart_checkout(struct Cart *cart, struct Map *prods, struct Promo *promo) {
         total += subtotal;
     }
 
-    // TODO: Take stock   -> stock.h ?
+    // Take stock
+    Money cost = 0;
+    for (struct MapEntry *entry = map_begin(mp); entry != map_end(mp); entry = map_entry_next(mp, entry)) {
+        char *pid = map_entry_key(mp, entry);
+        size_t qty = map_entry_val(mp, entry);
+        struct Prod *prod = prob_from_id(pid);
+        cost += prod_take_batch_qty(prod, qty);
+    }
 
     // TODO: Gifts   -> gift.h ?
 

@@ -43,3 +43,11 @@ void free_batch(struct Batch *batch) {
     if (batch == NULL) return;
     free(batch);
 }
+
+Money batch_take_qty(struct Batch *batch, size_t qty) {
+    assert(batch != NULL);
+    assert(qty != 0);
+    assert(qty <= batch->qty);
+    batch->qty -= qty;
+    return batch_cost(batch) * qty;
+}

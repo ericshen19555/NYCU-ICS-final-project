@@ -19,5 +19,7 @@ struct Prod *find_prod(struct Map *prods, char *pid);
 bool prod_available(const struct Prod *prod, size_t qty);
 Money prod_subtotal(const struct Prod *prod, const struct PromoCtx *ctx, size_t qty);
 bool prod_add_batch(struct Prod *prod, const struct Batch *batch);  // Transfers ownership of `batch` to `prod` on success
+Money prod_take_batch_qty(struct Prod *prod, size_t qty);
+
 void prod_set_price(struct Prod *prod, Money price);
 void prod_query(const struct Prod *prod);

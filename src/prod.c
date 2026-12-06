@@ -102,7 +102,23 @@ bool prod_add_batch(struct Prod *prod, const struct Batch *batch) {
     return true;
 }
 
-// TODO: prod_take_batch
+Money prod_take_batch_qty(struct Prod *prod, size_t qty) {
+    assert(prod_available(prod, qty));
+    assert(qty != 0);
+    prod->stock -= qty;
+    Money cost = 0;
+    while (qty) {
+        struct Batch *batch = list_front(prod->batches);
+        size_t sub = min(batch_qty(batch), qty);
+        assert(sub);
+        qty -= sub;
+        cost += batch_take_qty(batch, sub);
+        if (batch_qty(batch) == 0) {
+            list_pop_front(prod->batches);
+        }
+    }
+    return cost;
+}
 
 void prod_set_price(struct Prod *prod, Money price) {
     assert(prod != NULL);
