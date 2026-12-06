@@ -14,6 +14,7 @@ const char *prod_name(const struct Prod *prod);
 struct Prod *prob_from_id(const char *pid);
 struct Prod *new_prod(const char *pid, const char *name);
 void free_prod(struct Prod *prod);
+void free_prod_cb(void *prod);
 
 struct Prod *find_prod(struct Map *prods, char *pid);
 bool prod_available(const struct Prod *prod, size_t qty);

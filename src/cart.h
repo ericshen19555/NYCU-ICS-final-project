@@ -13,6 +13,7 @@ const char *cart_id(const struct Cart *cart);
 struct Cart *cart_from_id(const char *cid);
 struct Cart *new_cart(const char *cid);
 void free_cart(struct Cart *cart);
+void free_cart_cb(void *cart);
 
 struct Cart *find_cart(struct Map *carts, char *cid);
 bool cart_add(struct Cart *cart, const struct Prod *prod, size_t qty);

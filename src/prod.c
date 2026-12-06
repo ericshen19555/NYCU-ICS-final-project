@@ -54,7 +54,7 @@ struct Prod *new_prod(const char *pid, const char *name) {
     assert(name != NULL);
     struct Prod *prod = malloc(sizeof(struct Prod));
     if (NULL_then_fuck(prod, FUCK_OOM)) return NULL;
-    struct List *lst = new_list(sizeof(struct Batch *), free_batch);
+    struct List *lst = new_list(sizeof(struct Batch *), free_batch_cb);
     if (NULL_then_fuck(lst, FUCK_OOM)) return NULL;
     if (strlcpy_overflow_then_fuck(prod->pid,  pid,  sizeof(prod->pid))
      || strlcpy_overflow_then_fuck(prod->name, name, sizeof(prod->name))) {
@@ -70,6 +70,10 @@ void free_prod(struct Prod *prod) {
     if (prod == NULL) return;
     free_list(prod->batches);
     free(prod);
+}
+
+void free_prod_cb(void *prod) {
+    free_prod((struct Prod *)prod);
 }
 
 struct Prod *find_prod(struct Map *prods, char *pid) {

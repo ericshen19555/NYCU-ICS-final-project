@@ -24,8 +24,8 @@ struct Store {
 struct Store *new_store() {
     struct Store *store = malloc(sizeof(struct Store));
     struct Promo *promo = new_promo();
-    struct Map *carts = new_map(sizeof(char *), sizeof(struct Cart *), cart_hash_cid, cart_equal_cid, NULL, free_cart);
-    struct Map *prods = new_map(sizeof(char *), sizeof(struct Prod *), prod_hash_pid, prod_equal_pid, NULL, free_prod);
+    struct Map *carts = new_map(sizeof(char *), sizeof(struct Cart *), cart_hash_cid, cart_equal_cid, NULL, free_cart_cb);
+    struct Map *prods = new_map(sizeof(char *), sizeof(struct Prod *), prod_hash_pid, prod_equal_pid, NULL, free_prod_cb);
     if (store == NULL || promo == NULL || carts == NULL || prods == NULL) {
         free(store);
         free_promo(promo);
