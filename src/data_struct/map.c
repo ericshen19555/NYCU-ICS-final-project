@@ -209,19 +209,13 @@ bool map_contains(const struct Map *mp, const void *key) {
 
 static void map_free_list_node_key(struct Map *mp, struct ListNode *node) {
     if (mp->_key_free_fn != NULL) {
-        void *key = map_list_node_key(mp, node);
-        if (key != NULL) {
-            mp->_key_free_fn(key);
-        }
+        mp->_key_free_fn(map_list_node_key(mp, node));
     }
 }
 
 static void map_free_list_node_val(struct Map *mp, struct ListNode *node) {
     if (mp->_val_free_fn != NULL) {
-        void *val = map_list_node_val(mp, node);
-        if (val != NULL) {
-            mp->_val_free_fn(val);
-        }
+        mp->_val_free_fn(map_list_node_val(mp, node));
     }
 }
 
