@@ -77,6 +77,7 @@ struct Prod *new_prod(const char *pid, const char *name) {
     prod->price = -1;
     prod->stock = 0;
     prod->value = 0;
+    prod->batches = batches;
     return prod;
 }
 
