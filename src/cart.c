@@ -143,6 +143,7 @@ void cart_checkout(struct Cart *cart, struct Map *prods, struct Promo *promo) {
     (void)cost;
 
     // TODO: Gifts   -> gift.h ?
+    size_t expected_gift_count = total / 1000;
     (void)prods;
 
     // TODO:
