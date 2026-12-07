@@ -15,6 +15,7 @@ struct Valuation {
 Money val_revenue(const struct Valuation *val);
 Money val_cogs(const struct Valuation *val);
 Money val_gift_cost(const struct Valuation *val);
+Money val_profit(const struct Valuation *val);
 void val_record(struct Valuation *val, Money total, Money cost, Money gift_cost);
 
 size_t qty_from_str(const char *qty_str);

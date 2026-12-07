@@ -18,6 +18,11 @@ Money val_gift_cost(const struct Valuation *val) {
     return val->gift_cost;
 }
 
+Money val_profit(const struct Valuation *val) {
+    assert(val != NULL);
+    return val->revenue - val->cogs - val->gift_cost;
+}
+
 void val_record(struct Valuation *val, Money total, Money cost, Money gift_cost) {
     assert(val != NULL);
     val->revenue   += total;

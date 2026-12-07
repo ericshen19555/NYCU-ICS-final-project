@@ -297,7 +297,10 @@ enum Result store_report(struct Store *store) {
             printf("  %s stock=%zu value=%" PRIMoney "\n", pid, prod_stock(prod), prod_value(prod));
         }
     }
-    // TODO: REVENUE, COGS, GIFTCOST, PROFIT
+    printf("REVENUE %"  PRIMoney "\n", val_revenue(&store->val));
+    printf("COGS %"     PRIMoney "\n", val_cogs(&store->val));
+    printf("GIFTCOST %" PRIMoney "\n", val_gift_cost(&store->val));
+    printf("PROFIT %"   PRIMoney "\n", val_profit(&store->val));
     free_vector(pids);
     return RES_OK;
 }
