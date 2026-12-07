@@ -75,10 +75,13 @@ enum Result store_import(struct Store *store, FILE *fp) {
         char *sep = NULL;
         char *pid = file_line;
         if (NULL_then_fuck(sep = strstr(pid, "###"), FUCK_NO_DELIM)) return RES_FUCK;
+        *sep = '\0';
         char *name = sep + 3;
         if (NULL_then_fuck(sep = strstr(name, "@@@"), FUCK_NO_DELIM)) return RES_FUCK;
+        *sep = '\0';
         char *qty_str = sep + 3;
         if (NULL_then_fuck(sep = strstr(qty_str, "&&&"), FUCK_NO_DELIM)) return RES_FUCK;
+        *sep = '\0';
         char *cost_str = sep + 3;
 
         struct Prod *prod = find_prod(prods, pid);
