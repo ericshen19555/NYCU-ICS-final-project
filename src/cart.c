@@ -59,13 +59,13 @@ void free_cart(struct Cart *cart) {
 }
 
 void free_cart_cb(void *cart) {
-    free_cart((struct Cart *)cart);
+    free_cart(*(struct Cart **)cart);
 }
 
 struct Cart *find_cart(struct Map *carts, const char *cid) {
-    struct MapEntry *entry = map_find(carts, cid);
+    struct MapEntry *entry = map_find(carts, &cid);
     if (entry == map_end(carts)) return NULL;
-    return map_entry_val(carts, entry);
+    return *(struct Cart **)map_entry_val(carts, entry);
 }
 
 bool cart_add(struct Cart *cart, const char *pid, size_t qty) {
@@ -73,10 +73,10 @@ bool cart_add(struct Cart *cart, const char *pid, size_t qty) {
     assert(pid != NULL);
     assert(qty != 0);
     struct Map *mp = cart->prod_counter;
-    struct MapEntry *entry = map_find(mp, pid);
+    struct MapEntry *entry = map_find(mp, &pid);
     if (entry == map_end(mp)) {
         size_t zero = 0;  // temporary, will be copied in map_insert
-        entry = map_insert(mp, pid, &zero);
+        entry = map_insert(mp, &pid, &zero);
         if (NULL_then_fuck(entry, FUCK_OOM)) return false;
     }
     *(size_t *)map_entry_val(mp, entry) += qty;
@@ -87,7 +87,7 @@ size_t cart_query_qty(const struct Cart *cart, const char *pid) {
     assert(cart != NULL);
     assert(pid != NULL);
     struct Map *mp = cart->prod_counter;
-    struct MapEntry *entry = map_find(mp, pid);
+    struct MapEntry *entry = map_find(mp, &pid);
     if (entry == map_end(mp)) return 0;
     return *(size_t *)map_entry_val(mp, entry);
 }
@@ -116,7 +116,7 @@ void cart_sort_entries(struct Cart *cart, CartKeyCmpFn cmp) {
 bool cart_foreach(const struct Cart *cart, CartItFn fn, void *ctx) {
     const struct Map *mp = cart->prod_counter;
     for (struct MapEntry *entry = map_begin(mp); entry != map_end(mp); entry = map_entry_next(mp, entry)) {
-        char *pid = *(char **)map_entry_key(mp, entry);
+        const char *pid = *(const char **)map_entry_key(mp, entry);
         size_t qty = *(size_t *)map_entry_val(mp, entry);
         if (!fn(pid, qty, ctx)) return false;
     }

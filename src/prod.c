@@ -72,8 +72,8 @@ struct Prod *new_prod(const char *pid, const char *name) {
     assert(name != NULL);
     struct Prod *prod = malloc(sizeof(struct Prod));
     if (NULL_then_fuck(prod, FUCK_OOM)) return NULL;
-    struct List *lst = new_list(sizeof(struct Batch *), free_batch_cb);
-    if (NULL_then_fuck(lst, FUCK_OOM)) return NULL;
+    struct List *batches = new_list(sizeof(struct Batch *), free_batch_cb);
+    if (NULL_then_fuck(batches, FUCK_OOM)) return NULL;
     if (strlcpy_overflow_then_fuck(prod->pid,  pid,  sizeof(prod->pid))
      || strlcpy_overflow_then_fuck(prod->name, name, sizeof(prod->name))) {
         free_prod(prod);
@@ -93,13 +93,13 @@ void free_prod(struct Prod *prod) {
 }
 
 void free_prod_cb(void *prod) {
-    free_prod((struct Prod *)prod);
+    free_prod(*(struct Prod **)prod);
 }
 
 struct Prod *find_prod(struct Map *prods, const char *pid) {
-    struct MapEntry *entry = map_find(prods, pid);
+    struct MapEntry *entry = map_find(prods, &pid);
     if (entry == map_end(prods)) return NULL;
-    return map_entry_val(prods, entry);
+    return *(struct Prod **)map_entry_val(prods, entry);
 }
 
 static bool prod_check(const struct Prod *prod, size_t qty, bool erring) {
@@ -135,7 +135,7 @@ enum Result prod_add_batch(struct Prod *prod, const struct Batch *batch) {
 Money prod_oldest_batch_cost(const struct Prod *prod) {
     assert(prod != NULL);
     if (prod->stock == 0) return -1;
-    const struct Batch *batch = list_front(prod->batches);
+    const struct Batch *batch = *(const struct Batch **)list_front(prod->batches);
     assert(batch_qty(batch) != 0);
     return batch_cost(batch);
 }
@@ -146,7 +146,7 @@ Money prod_take_batch_qty(struct Prod *prod, size_t qty) {
     prod->stock -= qty;
     Money cost = 0;
     while (qty) {
-        struct Batch *batch = list_front(prod->batches);
+        struct Batch *batch = *(struct Batch **)list_front(prod->batches);
         size_t sub = batch_qty(batch);
         assert(sub);
         if (qty < sub) sub = qty;
@@ -177,7 +177,7 @@ void prod_query(const struct Prod *prod) {
     const struct ListNode *begin = list_begin(prod->batches);
     const struct ListNode *end = list_end(prod->batches);
     for (const struct ListNode *node = begin; node != end; node = list_node_next(node)) {
-        const struct Batch *batch = list_node_data(node);
+        const struct Batch *batch = *(const struct Batch **)list_node_data(node);
         printf("  #%zu qty=%zu cost=%d\n", batch_bid(batch), batch_qty(batch), batch_cost(batch));
     }
 }

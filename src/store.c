@@ -88,7 +88,8 @@ enum Result store_import(struct Store *store, FILE *fp) {
         if (prod == NULL) {
             prod = new_prod(pid, name);
             if (NULL_then_fuck(prod, FUCK_OOM)) return RES_FUCK;
-            if (NULL_then_fuck(map_insert(prods, prod_id(prod), prod), FUCK_OOM)) {
+            const char *new_prod_pid = prod_id(prod);
+            if (NULL_then_fuck(map_insert(prods, &new_prod_pid, &prod), FUCK_OOM)) {
                 free_prod(prod);
                 return RES_FUCK;
             }
@@ -153,7 +154,8 @@ enum Result store_new_cart(struct Store *store, const char *cid) {
     assert(cid != NULL);
     struct Cart *cart = new_cart(cid, prod_hash_pid, prod_equal_pid);
     if (cart == NULL) return RES_FUCK;  // fucking in new_cart
-    struct MapEntry *cart_entry = map_assign(store->carts, cart_id(cart), cart);
+    const char *new_cart_cid = cart_id(cart);
+    struct MapEntry *cart_entry = map_assign(store->carts, &new_cart_cid, &cart);
     if (NULL_then_fuck(cart_entry, FUCK_OOM)) {
         free_cart(cart);
         return RES_FUCK;
@@ -273,8 +275,8 @@ enum Result store_cart_checkout(struct Store *store, const char *cid) {
 
     res = RES_OK;
 cleanup:
-    free_promoctx(ctx);
-    map_erase(store->carts, cid);
+    free_promoctx(promo_ctx);
+    map_erase(store->carts, &cid);
     return res;
 }
 
@@ -289,9 +291,13 @@ enum Result store_prod_query(struct Store *store, const char *pid) {
 
 static struct Vector *store_sorted_pid(struct Map *prods) {
     struct Vector *vec = new_vector(sizeof(const char *), NULL);
-    vector_reserve(vec, map_size(prods));
+    if (!vector_reserve(vec, map_size(prods))) {
+        free_vector(vec);
+        return NULL;
+    }
     for (const struct MapEntry *entry = map_begin(prods); entry != map_end(prods); entry = map_entry_next(prods, entry)) {
-        vector_push_back(vec, map_entry_key(prods, entry));
+        const char *pid = *(const char **)map_entry_key(prods, entry);
+        vector_push_back(vec, &pid);
     }
     if (!vector_empty(vec)) {
         qsort(vector_data(vec), vector_size(vec), sizeof(const char *), prod_cmp_pid);
