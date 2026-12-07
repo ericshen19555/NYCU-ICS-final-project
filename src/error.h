@@ -24,6 +24,9 @@
 #define FUCKING(msg) \
     fprintf(stderr, FUCK_PREFIX "%s (at %s:%d)\n", msg, __FILE_NAME__, __LINE__)
 
+#define NULL_then_fuck(ptr, msg) \
+    ((ptr) == NULL ? ((msg) ? FUCKING(msg) : (void)0), true : false)
+
 // expected errors
 #define ERR_PREFIX          "ERR "
 #define ERR_NO_PROD         "NO_PRODUCT"
@@ -44,7 +47,5 @@ enum Result {
     RES_FUCK
 };
 
-__attribute__((access(none, 1)))
-bool NULL_then_fuck(const void *ptr, const char *FUCK_msg);
 __attribute__((access(none, 1)))
 bool NULL_then_err (const void *ptr, const char *ERR_msg);
