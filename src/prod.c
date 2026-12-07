@@ -85,16 +85,24 @@ struct Prod *find_prod(struct Map *prods, const char *pid) {
     return map_entry_val(prods, entry);
 }
 
-bool prod_available(const struct Prod *prod, size_t qty) {
+static bool prod_check(const struct Prod *prod, size_t qty, bool erring) {
     if (prod->price == -1) {
-        ERRING(ERR_NO_PRICE);
+        if (erring) ERRING(ERR_NO_PRICE);
         return false;
     }
     if (qty > prod->stock) {
-        ERRING_PID(ERR_INSUFFICIENT, prod_id(prod));
+        if (erring) ERRING_PID(ERR_INSUFFICIENT, prod_id(prod));
         return false;
     }
     return true;
+}
+
+bool prod_available(const struct Prod *prod, size_t qty) {
+    return prod_check(prod, qty, 0);
+}
+
+bool prod_validate(const struct Prod *prod, size_t qty) {
+    return prod_check(prod, qty, 1);
 }
 
 // Transfers ownership of `batch` to `prod` on success

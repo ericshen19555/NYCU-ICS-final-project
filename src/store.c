@@ -164,7 +164,7 @@ static bool checkout_check_prod_cb(const char *pid, size_t qty, void *ctx) {
     (void)ctx;
     const struct Prod *prod = prod_from_id(pid);
     assert(prod != NULL);
-    return prod_available(prod, qty);  // erring in prod_available
+    return prod_validate(prod, qty);  // erring in prod_validate
 }
 
 static bool checkout_price_prod_cb(const char *pid, size_t qty, void *ctx) {
