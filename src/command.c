@@ -156,7 +156,7 @@ static enum LoopAction commands_handler(struct Store *store) {
         }
         case CMD_QUIT:
             puts("BYE");
-            if (tok_state != NULL) {
+            if (tok_state != NULL && strtok_r(NULL, SPACES, &tok_state) != NULL) {
                 FUCKING(FUCK_INPUT_ARGUMENT);
                 return LOOP_FUCK;
             }
@@ -166,7 +166,7 @@ static enum LoopAction commands_handler(struct Store *store) {
             return LOOP_FUCK;
     }
     assert(store_res == RES_OK);
-    if (tok_state != NULL) {
+    if (tok_state != NULL && strtok_r(NULL, SPACES, &tok_state) != NULL) {
         FUCKING(FUCK_INPUT_ARGUMENT);
         return LOOP_FUCK;
     }
