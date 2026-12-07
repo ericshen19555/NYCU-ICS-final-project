@@ -76,7 +76,8 @@ bool cart_add(struct Cart *cart, const char *pid, size_t qty) {
     struct MapEntry *entry = map_find(mp, pid);
     if (entry == map_end(mp)) {
         size_t zero = 0;  // temporary, will be copied in map_insert
-        if (NULL_then_fuck(map_insert(mp, pid, &zero), FUCK_OOM)) return false;
+        entry = map_insert(mp, pid, &zero);
+        if (NULL_then_fuck(entry, FUCK_OOM)) return false;
     }
     *(size_t *)map_entry_val(mp, entry) += qty;
     return true;
