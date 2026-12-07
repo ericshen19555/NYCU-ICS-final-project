@@ -181,7 +181,7 @@ static bool checkout_price_prod_cb(const char *pid, size_t qty, void *ctx) {
     Money *total = ctx;
     Money price = prod_price(prod);
     Percent pct = promo_get_pct(ctx, prod);
-    Money subtotal = (price * qty * pct + 50) / 100;
+    Money subtotal = calc_subtotal(price, qty, pct);
     if (pct == 100) {
         printf("  %s x%zu @%" PRIMoney " = %" PRIMoney "\n", pid, qty, price, subtotal);
     } else {
