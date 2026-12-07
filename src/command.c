@@ -52,6 +52,7 @@ static enum LoopAction commands_handler(struct Store *store) {
             store_res = store_import(store, fp, &batch_count);  // fucking in store_import
             fclose(fp);
             if (store_res == RES_FUCK) return LOOP_FUCK;
+            assert(store_res == RES_OK);
             printf("OK IMPORT %zu\n", batch_count);
             break;
         }
@@ -64,6 +65,7 @@ static enum LoopAction commands_handler(struct Store *store) {
                 break;
             }
             if (store_res == RES_FUCK) return LOOP_FUCK;
+            assert(store_res == RES_OK);
             printf("OK PRICE %s %" PRIMoney "\n", pid, price);
             break;
         }
@@ -80,6 +82,7 @@ static enum LoopAction commands_handler(struct Store *store) {
             char *cid = PARSE_ARG();
             store_res = store_new_cart(store, cid);
             if (store_res == RES_FUCK) return LOOP_FUCK;
+            assert(store_res == RES_OK);
             printf("OK CART %s\n", cid);
             break;
         }
@@ -97,6 +100,7 @@ static enum LoopAction commands_handler(struct Store *store) {
                 break;
             }
             if (store_res == RES_FUCK) return LOOP_FUCK;
+            assert(store_res == RES_OK);
             printf("OK ADD %s %s %zu\n", cid, pid, total_qty);
             break;
         }
