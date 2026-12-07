@@ -7,7 +7,6 @@
 #include "hash.h"
 #include "utils.h"
 #include "batch.h"
-#include "promotion.h"
 #include "valuation.h"
 #include "data_struct/linked_list.h"
 
@@ -42,6 +41,10 @@ const char *prod_id(const struct Prod *prod) {
 
 const char *prod_name(const struct Prod *prod) {
     return prod->name;
+}
+
+Money prod_price(const struct Prod *prod) {
+    return prod->price;
 }
 
 struct Prod *prod_from_id(const char *pid) {
@@ -92,11 +95,6 @@ bool prod_available(const struct Prod *prod, size_t qty) {
         return false;
     }
     return true;
-}
-
-Money prod_subtotal(const struct Prod *prod, const struct PromoCtx *ctx, size_t qty) {
-    Percent P = promo_get_pct(ctx, prod);
-    return (prod->price * qty * P + 50) / 100;
 }
 
 // Transfers ownership of `batch` to `prod` on success

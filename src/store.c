@@ -171,7 +171,9 @@ static bool checkout_price_prod_cb(const char *pid, size_t qty, void *ctx) {
     const struct Prod *prod = prod_from_id(pid);
     assert(prod != NULL);
     Money *total = ctx;
-    Money subtotal = prod_subtotal(prod, ctx, qty);
+    Money price = prod_price(prod);
+    Percent pct = promo_get_pct(ctx, prod);
+    Money subtotal = (price * qty * pct + 50) / 100;
     *total += subtotal;
     return true;
 }
