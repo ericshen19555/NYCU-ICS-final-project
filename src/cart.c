@@ -117,7 +117,7 @@ void cart_checkout(struct Cart *cart, struct Map *prods, struct Promo *promo) {
     for (struct MapEntry *entry = map_begin(mp); entry != map_end(mp); entry = map_entry_next(mp, entry)) {
         char *pid = *(char **)map_entry_key(mp, entry);
         size_t qty = *(size_t *)map_entry_val(mp, entry);
-        struct Prod *prod = prob_from_id(pid);
+        struct Prod *prod = prod_from_id(pid);
         if (!prod_available(prod, qty)) return;  // ERRING in prod
     }
 
@@ -125,7 +125,7 @@ void cart_checkout(struct Cart *cart, struct Map *prods, struct Promo *promo) {
     Money total = 0;
     for (struct MapEntry *entry = map_begin(mp); entry != map_end(mp); entry = map_entry_next(mp, entry)) {
         char *pid = *(char **)map_entry_key(mp, entry);
-        struct Prod *prod = prob_from_id(pid);
+        struct Prod *prod = prod_from_id(pid);
         size_t qty = *(size_t *)map_entry_val(mp, entry);
         Money subtotal = prod_subtotal(prod, ctx, qty);
         total += subtotal;
@@ -137,7 +137,7 @@ void cart_checkout(struct Cart *cart, struct Map *prods, struct Promo *promo) {
     for (struct MapEntry *entry = map_begin(mp); entry != map_end(mp); entry = map_entry_next(mp, entry)) {
         char *pid = *(char **)map_entry_key(mp, entry);
         size_t qty = *(size_t *)map_entry_val(mp, entry);
-        struct Prod *prod = prob_from_id(pid);
+        struct Prod *prod = prod_from_id(pid);
         cost += prod_take_batch_qty(prod, qty);
     }
     (void)cost;

@@ -11,7 +11,7 @@ bool prod_equal_pid(const void *pid1, const void *pid2);
 
 const char *prod_id(const struct Prod *prod);
 const char *prod_name(const struct Prod *prod);
-struct Prod *prob_from_id(const char *pid);
+struct Prod *prod_from_id(const char *pid);
 struct Prod *new_prod(const char *pid, const char *name);
 void free_prod(struct Prod *prod);
 void free_prod_cb(void *prod);
