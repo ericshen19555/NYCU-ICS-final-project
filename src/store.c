@@ -65,7 +65,7 @@ enum Result store_import(struct Store *store, FILE *fp) {
     assert(fp != NULL);
     struct Map *prods = store->prods;
     size_t batch_count = 0;
-    while (fgets(file_line, MAX_LINE_SIZ, stdin) != NULL) {
+    while (fgets(file_line, MAX_LINE_SIZ, fp) != NULL) {
         size_t len = strcspn(file_line, "\n");
         file_line[len] = '\0';
         if (len == 0) {
