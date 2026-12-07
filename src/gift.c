@@ -57,7 +57,7 @@ enum Result gift_update(struct Gift *gift, const struct Prod *prod) {
     struct GiftCand *cand = vector_emplace_back(vec);
     if (NULL_then_fuck(cand, FUCK_OOM)) return RES_FUCK;
     init_giftcand(prod, cand);
-    heappush(vec, vector_size(vec), sizeof(struct GiftCand), giftcand_cmp);
+    heappush(vector_data(vec), vector_size(vec), sizeof(struct GiftCand), giftcand_cmp);
     return RES_OK;
 }
 
@@ -71,7 +71,7 @@ struct Prod *gift_get(struct Gift *gift) {
     assert(gift != NULL);
     struct Vector *vec = (struct Vector *)gift;
     while (!vector_empty(vec) && !giftcand_isvalid(vector_front(vec))) {
-        heappop(vec, vector_size(vec), sizeof(struct GiftCand), giftcand_cmp);
+        heappop(vector_data(vec), vector_size(vec), sizeof(struct GiftCand), giftcand_cmp);
         vector_pop_back(vec);
     }
     if (vector_empty(vec)) return NULL;
