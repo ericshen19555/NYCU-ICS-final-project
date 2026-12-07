@@ -5,9 +5,11 @@
 #include <stdlib.h>
 #include "cart.h"
 #include "prod.h"
+#include "gift.h"
 #include "batch.h"
 #include "promotion.h"
 #include "data_struct/map.h"
+#include "data_struct/vector.h"
 
 #define MAX_LINE_LEN 128
 #define MAX_LINE_SIZ (MAX_LINE_LEN + 2)
@@ -16,21 +18,24 @@ char file_line[MAX_LINE_SIZ];
 
 struct Store {
     size_t next_batch_id;
-    struct Promo *promo;
-    struct Map *carts;  // Map[cid*, cart*]
-    struct Map *prods;  // Map[pid*, prod*]
+    struct Promo  *promo;
+    struct Map    *carts;  // Map[cid*, cart*]
+    struct Map    *prods;  // Map[pid*, prod*]
+    struct Vector *gifts;  // Vector -> Heap
 };
 
 struct Store *new_store() {
-    struct Store *store = malloc(sizeof(struct Store));
-    struct Promo *promo = new_promo();
-    struct Map *carts = new_map(sizeof(char *), sizeof(struct Cart *), cart_hash_cid, cart_equal_cid, NULL, free_cart_cb);
-    struct Map *prods = new_map(sizeof(char *), sizeof(struct Prod *), prod_hash_pid, prod_equal_pid, NULL, free_prod_cb);
-    if (store == NULL || promo == NULL || carts == NULL || prods == NULL) {
+    struct Store  *store = malloc(sizeof(struct Store));
+    struct Promo  *promo = new_promo();
+    struct Map    *carts = new_map(sizeof(char *), sizeof(struct Cart *), cart_hash_cid, cart_equal_cid, NULL, free_cart_cb);
+    struct Map    *prods = new_map(sizeof(char *), sizeof(struct Prod *), prod_hash_pid, prod_equal_pid, NULL, free_prod_cb);
+    struct Vector *gifts = new_vector(sizeof(struct Gift *), free_gift);
+    if (store == NULL || promo == NULL || carts == NULL || prods == NULL || gifts == NULL) {
         free(store);
         free_promo(promo);
         free_map(carts);
         free_map(prods);
+        free_gift(gifts);
         return NULL;
     }
     *store = (struct Store){
@@ -38,6 +43,7 @@ struct Store *new_store() {
         .promo = promo,
         .carts = carts,
         .prods = prods,
+        .gifts = gifts
     };
     return store;
 }
@@ -47,6 +53,7 @@ void free_store(struct Store *store) {
     free_promo(store->promo);
     free_map(store->carts);
     free_map(store->prods);
+    free_vector(store->gifts);
     free(store);
 }
 
@@ -60,14 +67,19 @@ struct Promo *store_promo(const struct Store *store) {
     return store->promo;
 }
 
-struct Map   *store_carts(const struct Store *store) {
+struct Map *store_carts(const struct Store *store) {
     assert(store != NULL);
     return store->carts;
 }
 
-struct Map   *store_prods(const struct Store *store) {
+struct Map *store_prods(const struct Store *store) {
     assert(store != NULL);
     return store->prods;
+}
+
+struct Vecotr *store_gifts(const struct Store *store) {
+    assert(store != NULL);
+    return store->gifts;
 }
 
 enum Result store_import(struct Store *store, FILE *fp) {
