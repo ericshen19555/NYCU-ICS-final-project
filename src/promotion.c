@@ -21,7 +21,7 @@ struct PromoCtx {
 
 struct Promo *new_promo() {
     struct Promo *promo = malloc(sizeof(struct Promo));
-    if (promo) return NULL;
+    if (promo == NULL) return NULL;
     *promo = (struct Promo){
         .has_promo = true, 
         .trigger_prod = NULL, 
