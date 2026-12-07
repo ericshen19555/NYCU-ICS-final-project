@@ -181,27 +181,32 @@ static bool checkout_check_prod_cb(const char *pid, size_t qty, void *ctx) {
     return prod_validate(prod, qty);  // erring in prod_validate
 }
 
-static bool checkout_price_prod_cb(const char *pid, size_t qty, void *ctx) {
+struct CheckoutPriceCtx {
+    Money total;
+    const struct PromoCtx *promo_ctx;
+};
+
+static bool checkout_price_prod_cb(const char *pid, size_t qty, void *vctx) {
     const struct Prod *prod = prod_from_id(pid);
     assert(prod != NULL);
-    Money *total = ctx;
+    struct CheckoutPriceCtx *price_ctx = vctx;
     Money price = prod_price(prod);
-    Percent pct = promo_get_pct(ctx, prod);
+    Percent pct = promo_get_pct(price_ctx->promo_ctx, prod);
     Money subtotal = calc_subtotal(price, qty, pct);
     if (pct == 100) {
         printf("  %s x%zu @%" PRIMoney " = %" PRIMoney "\n", pid, qty, price, subtotal);
     } else {
         printf("  %s x%zu @%" PRIMoney " *%" PRIPercent "%% = %" PRIMoney "\n", pid, qty, price, pct, subtotal);
     }
-    *total += subtotal;
+    price_ctx->total += subtotal;
     return true;
 }
 
-static bool checkout_take_stock_cb(const char *pid, size_t qty, void *ctx) {
+static bool checkout_take_stock_cb(const char *pid, size_t qty, void *cost_ptr) {
     struct Prod *prod = prod_from_id(pid);
     assert(prod != NULL);
-    Money *cost = ctx;
-    cost += prod_take_batch_qty(prod, qty);
+    Money *cost = cost_ptr;
+    *cost += prod_take_batch_qty(prod, qty);
     return true;
 }
 
@@ -211,8 +216,8 @@ enum Result store_cart_checkout(struct Store *store, const char *cid) {
     enum Result res;
     struct Cart *cart = find_cart(store->carts, cid);
     if (NULL_then_err(cart, ERR_NO_CART)) return RES_ERR;
-    struct PromoCtx *ctx = promo_get_ctx(store->promo, cart);
-    if (NULL_then_fuck(ctx, FUCK_OOM)) {
+    struct PromoCtx *promo_ctx = promo_get_ctx(store->promo, cart);
+    if (NULL_then_fuck(promo_ctx, FUCK_OOM)) {
         res = RES_FUCK;
         goto cleanup;
     }
@@ -229,8 +234,12 @@ enum Result store_cart_checkout(struct Store *store, const char *cid) {
     printf("RECEIPT %s\n", cart_id(cart));
 
     // Price
-    Money total = 0;
-    cart_foreach(cart, checkout_price_prod_cb, &total);  // print product lines
+    struct CheckoutPriceCtx price_ctx = {
+        .total = 0,
+        .promo_ctx = promo_ctx,
+    };
+    cart_foreach(cart, checkout_price_prod_cb, &price_ctx);  // print product lines
+    Money total = price_ctx.total;
 
     // Take stock
     Money cost = 0;
