@@ -64,7 +64,7 @@ struct PromoCtx *promo_get_ctx(const struct Promo *promo, const struct Cart *car
     assert(cart != NULL);
     struct PromoCtx *ctx = malloc(sizeof(struct PromoCtx));
     if (ctx == NULL) return NULL;
-    size_t qty = cart_query_qty(cart, promo->trigger_prod);
+    size_t qty = cart_query_qty(cart, prod_id(promo->trigger_prod));
     ctx->promo = (struct Promo *)promo;
     ctx->triggered = qty >= promo->min_qty;
     return ctx;

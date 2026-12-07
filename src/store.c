@@ -101,6 +101,7 @@ enum Result store_import(struct Store *store, FILE *fp) {
             return RES_FUCK;
         }
         assert(prod_res == RES_OK);
+        // TODO: update gift
         ++batch_count;
     }
     printf("OK IMPORT %zu\n", batch_count);
@@ -113,6 +114,7 @@ enum Result store_prod_price(struct Store *store, const char *pid, Money price) 
     struct Prod *prod = find_prod(store->prods, pid);
     if (NULL_then_err(prod, ERR_NO_PROD)) return RES_ERR;
     prod_set_price(prod, price);
+    // TODO: update gift
     return RES_OK;
 }
 
@@ -135,7 +137,7 @@ enum Result store_update_promo(struct Store *store, const char *Aid, size_t N, c
 enum Result store_new_cart(struct Store *store, const char *cid) {
     assert(store != NULL);
     assert(cid != NULL);
-    struct Cart *cart = new_cart(cid);
+    struct Cart *cart = new_cart(cid, prod_hash_pid, prod_equal_pid);
     if (cart == NULL) return RES_FUCK;  // fucking in new_cart
     struct MapEntry *cart_entry = map_assign(store->carts, cart_id(cart), cart);
     if (NULL_then_fuck(cart_entry, FUCK_OOM)) {
@@ -154,18 +156,76 @@ enum Result store_cart_add(struct Store *store, const char *cid, const char *pid
     if (NULL_then_err(cart, ERR_NO_CART)) return RES_ERR;
     struct Prod *prod = find_prod(store->prods, pid);
     if (NULL_then_err(prod, ERR_NO_PROD)) return RES_ERR;
-    if (!cart_add(cart, prod, qty)) return RES_FUCK;  // fucking OOM in cart_add
+    if (!cart_add(cart, prod_id(prod), qty)) return RES_FUCK;  // fucking OOM in cart_add
     return RES_OK;
+}
+
+static bool checkout_check_prod_cb(const char *pid, size_t qty, void *ctx) {
+    (void)ctx;
+    const struct Prod *prod = prod_from_id(pid);
+    assert(prod != NULL);
+    return prod_available(prod, qty);  // erring in prod_available
+}
+
+static bool checkout_price_prod_cb(const char *pid, size_t qty, void *ctx) {
+    const struct Prod *prod = prod_from_id(pid);
+    assert(prod != NULL);
+    Money *total = ctx;
+    Money subtotal = prod_subtotal(prod, ctx, qty);
+    *total += subtotal;
+    return true;
+}
+
+static bool checkout_take_stock_cb(const char *pid, size_t qty, void *ctx) {
+    struct Prod *prod = prod_from_id(pid);
+    assert(prod != NULL);
+    Money *cost = ctx;
+    cost += prod_take_batch_qty(prod, qty);
+    return true;
 }
 
 enum Result store_cart_checkout(struct Store *store, const char *cid) {
     assert(store != NULL);
     assert(cid != NULL);
+    enum Result res;
     struct Cart *cart = find_cart(store->carts, cid);
     if (NULL_then_err(cart, ERR_NO_CART)) return RES_ERR;
-    cart_checkout(cart, store->prods, store->promo);
-    map_erase(store->carts, cid);  // close (free) the cart
-    return RES_OK;
+    struct PromoCtx *ctx = promo_get_ctx(store->promo, cart);
+    if (NULL_then_fuck(ctx, FUCK_OOM)) {
+        res = RES_FUCK;
+        goto cleanup;
+    }
+
+    // Sort
+    cart_sort_entries(cart, prod_cmp_pid);
+
+    // Check
+    if (!cart_foreach(cart, checkout_check_prod_cb, NULL)) {
+        res = RES_ERR;  // erring in checkout_check_prod_cb
+        goto cleanup;
+    }
+
+    // Price
+    Money total = 0;
+    cart_foreach(cart, checkout_price_prod_cb, &total);
+
+    // Take stock
+    Money cost = 0;
+    cart_foreach(cart, checkout_take_stock_cb, &cost);
+
+    // Gift
+
+    // TODO:
+    // Money profit = total - cost - gift_cost
+    // Add TOTAL, COST and the gift cost to the accumulated revenue, cost of goods sold and gift cost. -> store.h ?
+
+    // TODO: Receipt
+
+    res = RES_OK;
+cleanup:
+    free_promoctx(ctx);
+    map_erase(store->carts, cid);
+    return res;
 }
 
 enum Result store_prod_query(struct Store *store, const char *pid) {
