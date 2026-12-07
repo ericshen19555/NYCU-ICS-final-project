@@ -14,7 +14,7 @@ bool cart_equal_cid(const void *cid1, const void *cid2);
 
 const char *cart_id(const struct Cart *cart);
 struct Cart *cart_from_id(const char *cid);
-struct Cart *new_cart(const char *cid, CartKeyHashFn hash_fn, CartKeyEqualFn euqal_fn);
+struct Cart *new_cart(const char *cid, CartKeyHashFn hash_fn, CartKeyEqualFn equal_fn);
 void free_cart(struct Cart *cart);
 void free_cart_cb(void *cart);
 

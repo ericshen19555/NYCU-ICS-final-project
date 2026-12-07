@@ -35,11 +35,11 @@ struct Cart *cart_from_id(const char *cid) {
     return container_of(cid, struct Cart, cid);
 }
 
-struct Cart *new_cart(const char *cid, CartKeyHashFn hash_fn, CartKeyEqualFn euqal_fn) {
+struct Cart *new_cart(const char *cid, CartKeyHashFn hash_fn, CartKeyEqualFn equal_fn) {
     assert(cid != NULL);
     struct Cart *cart = malloc(sizeof(struct Cart));
     if (NULL_then_fuck(cart, FUCK_OOM)) return NULL;
-    struct Map *mp = new_map(sizeof(char *), sizeof(size_t), hash_fn, euqal_fn, NULL, NULL);
+    struct Map *mp = new_map(sizeof(char *), sizeof(size_t), hash_fn, equal_fn, NULL, NULL);
     if (NULL_then_fuck(mp, FUCK_OOM)) {
         free_cart(cart);
         return NULL;
