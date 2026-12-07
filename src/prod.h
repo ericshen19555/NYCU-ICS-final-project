@@ -21,6 +21,7 @@ struct Prod *find_prod(struct Map *prods, const char *pid);
 bool prod_available(const struct Prod *prod, size_t qty);
 bool prod_validate(const struct Prod *prod, size_t qty);
 enum Result prod_add_batch(struct Prod *prod, const struct Batch *batch);  // Transfers ownership of `batch` to `prod` on success
+Money prod_oldest_batch_cost(const struct Prod *prod);
 Money prod_take_batch_qty(struct Prod *prod, size_t qty);
 
 void prod_set_price(struct Prod *prod, Money price);

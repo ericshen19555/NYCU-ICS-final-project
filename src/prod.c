@@ -114,6 +114,14 @@ enum Result prod_add_batch(struct Prod *prod, const struct Batch *batch) {
     return RES_OK;
 }
 
+Money prod_oldest_batch_cost(const struct Prod *prod) {
+    assert(prod != NULL);
+    if (prod->stock == 0) return -1;
+    const struct Batch *batch = list_front(prod->batches);
+    assert(batch_qty(batch) != 0);
+    return batch_cost(batch);
+}
+
 Money prod_take_batch_qty(struct Prod *prod, size_t qty) {
     assert(prod_available(prod, qty));
     assert(qty != 0);

@@ -48,6 +48,7 @@ void promo_set(struct Promo *promo, const struct Prod *trigger_prod, size_t min_
     assert(trigger_prod != NULL);
     assert(target_prod != NULL);
     assert(trigger_prod != target_prod);
+    assert(1 <= price_pct && price_pct <= 99);
     // directly replaces the old one
     *promo = (struct Promo){
         .has_promo = true, 

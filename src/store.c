@@ -18,24 +18,24 @@ char file_line[MAX_LINE_SIZ];
 
 struct Store {
     size_t next_batch_id;
-    struct Promo  *promo;
-    struct Map    *carts;  // Map[cid*, cart*]
-    struct Map    *prods;  // Map[pid*, prod*]
-    struct Vector *gifts;  // Vector -> Heap
+    struct Promo *promo;
+    struct Map   *carts;  // Map[cid*, cart*]
+    struct Map   *prods;  // Map[pid*, prod*]
+    struct Gift  *gift;   // Vector -> Heap
 };
 
 struct Store *new_store() {
-    struct Store  *store = malloc(sizeof(struct Store));
-    struct Promo  *promo = new_promo();
-    struct Map    *carts = new_map(sizeof(char *), sizeof(struct Cart *), cart_hash_cid, cart_equal_cid, NULL, free_cart_cb);
-    struct Map    *prods = new_map(sizeof(char *), sizeof(struct Prod *), prod_hash_pid, prod_equal_pid, NULL, free_prod_cb);
-    struct Vector *gifts = new_vector(sizeof(struct Gift *), free_gift_cb);
-    if (store == NULL || promo == NULL || carts == NULL || prods == NULL || gifts == NULL) {
+    struct Store *store = malloc(sizeof(struct Store));
+    struct Promo *promo = new_promo();
+    struct Map   *carts = new_map(sizeof(char *), sizeof(struct Cart *), cart_hash_cid, cart_equal_cid, NULL, free_cart_cb);
+    struct Map   *prods = new_map(sizeof(char *), sizeof(struct Prod *), prod_hash_pid, prod_equal_pid, NULL, free_prod_cb);
+    struct Gift  *gift  = new_gift();
+    if (store == NULL || promo == NULL || carts == NULL || prods == NULL || gift == NULL) {
         free(store);
         free_promo(promo);
         free_map(carts);
         free_map(prods);
-        free_vector(gifts);
+        free_gift(gift);
         return NULL;
     }
     *store = (struct Store){
@@ -43,7 +43,7 @@ struct Store *new_store() {
         .promo = promo,
         .carts = carts,
         .prods = prods,
-        .gifts = gifts
+        .gift  = gift
     };
     return store;
 }
@@ -53,7 +53,7 @@ void free_store(struct Store *store) {
     free_promo(store->promo);
     free_map(store->carts);
     free_map(store->prods);
-    free_vector(store->gifts);
+    free_gift(store->gift);
     free(store);
 }
 
@@ -101,7 +101,9 @@ enum Result store_import(struct Store *store, FILE *fp) {
             return RES_FUCK;
         }
         assert(prod_res == RES_OK);
-        // TODO: update gift
+        enum Result gift_res = gift_update(store->gift, prod);
+        if (gift_res == RES_FUCK) return RES_FUCK;  // fucking OOM in gift_update
+        assert(gift_res == RES_OK || !prod_available(prod, 1));
         ++batch_count;
     }
     printf("OK IMPORT %zu\n", batch_count);
@@ -114,7 +116,9 @@ enum Result store_prod_price(struct Store *store, const char *pid, Money price) 
     struct Prod *prod = find_prod(store->prods, pid);
     if (NULL_then_err(prod, ERR_NO_PROD)) return RES_ERR;
     prod_set_price(prod, price);
-    // TODO: update gift
+    enum Result gift_res = gift_update(store->gift, prod);
+    if (gift_res == RES_FUCK) return RES_FUCK;  // fucking OOM in gift_update
+    assert(gift_res == RES_OK || !prod_available(prod, 1));
     return RES_OK;
 }
 
@@ -130,6 +134,10 @@ enum Result store_update_promo(struct Store *store, const char *Aid, size_t N, c
     struct Prod *B = find_prod(store->prods, Bid);
     if (NULL_then_fuck(A, FUCK_PROMO_NO_PROD)) return RES_FUCK;
     if (NULL_then_fuck(B, FUCK_PROMO_NO_PROD)) return RES_FUCK;
+    if (!(1 <= P && P <= 99)) {
+        FUCKING(FUCK_INPUT_ARGUMENT);
+        return RES_FUCK;
+    }
     promo_set(store->promo, A, N, B, P);
     return RES_OK;
 }
@@ -174,6 +182,11 @@ static bool checkout_price_prod_cb(const char *pid, size_t qty, void *ctx) {
     Money price = prod_price(prod);
     Percent pct = promo_get_pct(ctx, prod);
     Money subtotal = (price * qty * pct + 50) / 100;
+    if (pct == 100) {
+        printf("  %s x%zu @%" PRIMoney " = %" PRIMoney "\n", pid, qty, price, subtotal);
+    } else {
+        printf("  %s x%zu @%" PRIMoney " *%" PRIPercent "%% = %" PRIMoney "\n", pid, qty, price, pct, subtotal);
+    }
     *total += subtotal;
     return true;
 }
@@ -207,21 +220,40 @@ enum Result store_cart_checkout(struct Store *store, const char *cid) {
         goto cleanup;
     }
 
+    printf("RECEIPT %s\n", cart_id(cart));
+
     // Price
     Money total = 0;
-    cart_foreach(cart, checkout_price_prod_cb, &total);
+    cart_foreach(cart, checkout_price_prod_cb, &total);  // print product lines
 
     // Take stock
     Money cost = 0;
     cart_foreach(cart, checkout_take_stock_cb, &cost);
 
+    printf("TOTAL %" PRIMoney "\n", total);
+    printf("COST %"  PRIMoney "\n", cost);
+
     // Gift
+    size_t expected_gift = total / 1000;
+    size_t got_gift = 0;
+    Money gift_cost = 0;
+    while (got_gift < expected_gift) {
+        struct Prod *prod = gift_get(store->gift);
+        if (prod == NULL) break;  // no more gift
+        Money unit_cost = prod_oldest_batch_cost(prod);
+        printf("GIFT %s @%" PRIMoney "\n", prod_id(prod), unit_cost);
+        gift_cost += prod_take_batch_qty(prod, 1);
+        ++got_gift;
+    }
+    if (expected_gift == 0) {
+        puts("GIFT none");
+    } else if (got_gift < expected_gift) {
+        printf("GIFT_SHORT %zu\n", expected_gift - got_gift);
+    }
 
     // TODO:
     // Money profit = total - cost - gift_cost
     // Add TOTAL, COST and the gift cost to the accumulated revenue, cost of goods sold and gift cost. -> store.h ?
-
-    // TODO: Receipt
 
     res = RES_OK;
 cleanup:
