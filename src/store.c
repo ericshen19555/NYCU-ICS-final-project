@@ -273,9 +273,30 @@ enum Result store_prod_query(struct Store *store, const char *pid) {
     return RES_OK;
 }
 
+static struct Vector *store_sorted_pid(struct Map *prods) {
+    struct Vector *vec = new_vector(sizeof(const char *), NULL);
+    vector_reserve(vec, map_size(prods));
+    for (const struct MapEntry *entry = map_begin(prods); entry != map_end(prods); entry = map_entry_next(prods, entry)) {
+        vector_push_back(vec, map_entry_key(prods, entry));
+    }
+    qsort(vector_data(vec), vector_size(vec), sizeof(const char *), prod_cmp_pid);
+    return vec;
+}
+
 enum Result store_report(struct Store *store) {
     assert(store != NULL);
-    report(store->prods);
+    puts("REPORT");
+    struct Vector *pids = store_sorted_pid(store->prods);
+    if (NULL_then_fuck(pids, FUCK_OOM)) return RES_FUCK;
+    for (const char **ptr = vector_begin(pids); ptr != vector_end(pids); ++ptr) {
+        const char *pid = *ptr;
+        const struct Prod *prod = prod_from_id(pid);
+        if (prod_stock(prod) > 0) {
+            printf("  %s stock=%zu value=%" PRIMoney "\n", pid, prod_stock(prod), prod_value(prod));
+        }
+    }
+    // TODO: REVENUE, COGS, GIFTCOST, PROFIT
+    free_vector(pids);
     return RES_OK;
 }
 
@@ -283,6 +304,7 @@ enum Result store_save(const struct Store *store, FILE *fp) {
     assert(store != NULL);
     assert(fp != NULL);
     // TODO
+    assert(false);
     puts("OK SAVE");
     return RES_OK;
 }
@@ -291,6 +313,7 @@ enum Result store_load(struct Store *store, FILE *fp) {
     assert(store != NULL);
     assert(fp != NULL);
     // TODO
+    assert(false);
     puts("OK LOAD");
     return RES_OK;
 }
