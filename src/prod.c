@@ -9,6 +9,7 @@
 #include "batch.h"
 #include "valuation.h"
 #include "data_struct/linked_list.h"
+#include "data_struct/map.h"
 
 #define MAX_ID_LEN   15
 #define MAX_NAME_LEN 31

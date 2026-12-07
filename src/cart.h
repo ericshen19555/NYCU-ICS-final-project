@@ -3,6 +3,7 @@
 #include "valuation.h"
 
 struct Cart;
+struct Map;  // data_struct/map.h
 
 typedef uint64_t (*CartKeyHashFn)(const void *key);
 typedef bool (*CartKeyEqualFn)(const void *key1, const void *key2);
