@@ -251,8 +251,10 @@ enum Result store_cart_checkout(struct Store *store, const char *cid) {
         printf("GIFT_SHORT %zu\n", expected_gift - got_gift);
     }
 
+    Money profit = total - cost - gift_cost;
+    printf("PROFIT %" PRIMoney "\n", profit);
+    
     // TODO:
-    // Money profit = total - cost - gift_cost
     // Add TOTAL, COST and the gift cost to the accumulated revenue, cost of goods sold and gift cost. -> store.h ?
 
     res = RES_OK;
