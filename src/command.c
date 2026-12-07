@@ -57,7 +57,10 @@ static enum LoopAction commands_handler(struct Store *store) {
             char *pid = PARSE_ARG(), *price_str = PARSE_ARG();
             Money price = price_from_str(price_str);
             store_res = store_prod_price(store, pid, price);
-            if (store_res == RES_ERR) store_res = RES_OK;  // error handled
+            if (store_res == RES_ERR) {
+                store_res = RES_OK;  // error handled
+                break;
+            }
             if (store_res == RES_FUCK) return LOOP_FUCK;
             break;
         }
@@ -82,22 +85,30 @@ static enum LoopAction commands_handler(struct Store *store) {
                 FUCKING(FUCK_ZERO_QTY);
                 return LOOP_FUCK;
             }
-            store_res = store_cart_add(store, cid, pid, qty);
-            if (store_res == RES_ERR) store_res = RES_OK;  // error handled
+            if (store_res == RES_ERR) {
+                store_res = RES_OK;  // error handled
+                break;
+            }
             if (store_res == RES_FUCK) return LOOP_FUCK;
             break;
         }
         case CMD_CHECKOUT: {
             char *cid = PARSE_ARG();
             store_res = store_cart_checkout(store, cid);
-            if (store_res == RES_ERR) store_res = RES_OK;  // error handled
+            if (store_res == RES_ERR) {
+                store_res = RES_OK;  // error handled
+                break;
+            }
             if (store_res == RES_FUCK) return LOOP_FUCK;
             break;
         }
         case CMD_QUERY: {
             char *pid = PARSE_ARG();
             store_res = store_prod_query(store, pid);
-            if (store_res == RES_ERR) store_res = RES_OK;  // error handled
+            if (store_res == RES_ERR) {
+                store_res = RES_OK;  // error handled
+                break;
+            }
             if (store_res == RES_FUCK) return LOOP_FUCK;
             break;
         }
