@@ -16,7 +16,7 @@ struct Prod *new_prod(const char *pid, const char *name);
 void free_prod(struct Prod *prod);
 void free_prod_cb(void *prod);
 
-struct Prod *find_prod(struct Map *prods, char *pid);
+struct Prod *find_prod(struct Map *prods, const char *pid);
 bool prod_available(const struct Prod *prod, size_t qty);
 Money prod_subtotal(const struct Prod *prod, const struct PromoCtx *ctx, size_t qty);
 enum Result prod_add_batch(struct Prod *prod, const struct Batch *batch);  // Transfers ownership of `batch` to `prod` on success

@@ -15,7 +15,7 @@ struct Cart *new_cart(const char *cid);
 void free_cart(struct Cart *cart);
 void free_cart_cb(void *cart);
 
-struct Cart *find_cart(struct Map *carts, char *cid);
+struct Cart *find_cart(struct Map *carts, const char *cid);
 bool cart_add(struct Cart *cart, const struct Prod *prod, size_t qty);
 size_t cart_query_qty(const struct Cart *cart, const struct Prod *prod);
 void cart_checkout(struct Cart *cart, struct Map *prods, struct Promo *promo);

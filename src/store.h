@@ -1,20 +1,21 @@
 #pragma once
 
 #include <stdio.h>
-#include "promotion.h"
-#include "data_struct/map.h"
+#include "valuation.h"
 
 struct Store;
 
 struct Store *new_store();
 void free_store(struct Store *store);
 
-size_t *store_next_batch_id(const struct Store *store);
-struct Promo  *store_promo(const struct Store *store);
-struct Map    *store_carts(const struct Store *store);
-struct Map    *store_prods(const struct Store *store);
-struct Vecotr *store_gifts(const struct Store *store);
-
 enum Result store_import(struct Store *store, FILE *fp);
+enum Result store_prod_price(struct Store *store, const char *pid, Money price);
+enum Result store_update_promo(struct Store *store, const char *Aid, size_t N, const char *Bid, Percent P);
+enum Result store_new_cart(struct Store *store, const char *cid);
+enum Result store_cart_add(struct Store *store, const char *cid, const char *pid, size_t qty);
+enum Result store_cart_checkout(struct Store *store, const char *cid);
+enum Result store_prod_query(struct Store *store, const char *pid);
+enum Result store_report(struct Store *store);
+
 enum Result store_save(const struct Store *store, FILE *fp);
 enum Result store_load(struct Store *store, FILE *fp);

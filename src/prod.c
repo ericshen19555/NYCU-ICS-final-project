@@ -76,7 +76,7 @@ void free_prod_cb(void *prod) {
     free_prod((struct Prod *)prod);
 }
 
-struct Prod *find_prod(struct Map *prods, char *pid) {
+struct Prod *find_prod(struct Map *prods, const char *pid) {
     struct MapEntry *entry = map_find(prods, pid);
     if (entry == map_end(prods)) return NULL;
     return map_entry_val(prods, entry);

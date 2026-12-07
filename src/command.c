@@ -33,94 +33,77 @@ static enum Result file_open(const char *file_path, const char *mode, FILE **out
 }
 
 static enum LoopAction commands_handler(struct Store *store) {
-    struct Promo *promo = store_promo(store);
-    struct Map   *carts = store_carts(store);
-    struct Map   *prods = store_prods(store);
     if (NULL_then_fuck(fgets(input_line, MAX_LINE_SIZ, stdin), FUCK_READING_LINE)) return LOOP_FUCK;
     input_line[strcspn(input_line, "\n")] = '\0';  // remove `\n` from idiot `fgets`
     char *tok_state = NULL;
-    char *command = strtok_r(input_line, SPACES, &tok_state);
-    if (NULL_then_fuck(command, FUCK_INPUT_LINE)) return LOOP_FUCK;
-    struct Command *res = lookup_command(command, strlen(command));
-    if (NULL_then_fuck(res, FUCK_INPUT_COMMAND)) return LOOP_FUCK;
-    switch (res->id) {
+    char *command_str = strtok_r(input_line, SPACES, &tok_state);
+    if (NULL_then_fuck(command_str, FUCK_INPUT_LINE)) return LOOP_FUCK;
+    struct Command *command = lookup_command(command_str, strlen(command_str));
+    if (NULL_then_fuck(command, FUCK_INPUT_COMMAND)) return LOOP_FUCK;
+    enum Result store_res;
+    switch (command->id) {
         case CMD_IMPORT: {
             char *file_path = tok_state; tok_state = NULL;
             FILE *fp = NULL;
             enum Result open_res = file_open(file_path, "r", &fp);
             if (open_res == RES_FUCK) return LOOP_FUCK;
             if (open_res == RES_ERR)  break;
-            enum Result store_res = store_import(store, fp);  // fucking in store_import
+            store_res = store_import(store, fp);  // fucking in store_import
             fclose(fp);
             if (store_res == RES_FUCK) return LOOP_FUCK;
-            assert(store_res == RES_OK);
             break;
         }
         case CMD_PRICE: {
             char *pid = PARSE_ARG(), *price_str = PARSE_ARG();
-            struct Prod *prod = find_prod(prods, pid);
-            if (NULL_then_err(prod, ERR_NO_PROD)) break;
             Money price = price_from_str(price_str);
-            prod_set_price(prod, price);
+            store_res = store_prod_price(store, pid, price);
+            if (store_res == RES_ERR) store_res = RES_OK;  // error handled
+            if (store_res == RES_FUCK) return LOOP_FUCK;
             break;
         }
         case CMD_PROMO: {
             char *Aid = PARSE_ARG(), *N_str = PARSE_ARG(), *Bid = PARSE_ARG(), *P_str = PARSE_ARG();
-            if (prod_equal_pid(Aid, Bid)) {
-                FUCKING(FUCK_PROMO_SAME_PROD);
-                return LOOP_FUCK;
-            }
-            struct Prod *A = find_prod(prods, Aid);
-            struct Prod *B = find_prod(prods, Bid);
-            if (NULL_then_fuck(A, FUCK_PROMO_NO_PROD)) return LOOP_FUCK;
-            if (NULL_then_fuck(B, FUCK_PROMO_NO_PROD)) return LOOP_FUCK;
             size_t N = qty_from_str(N_str);
             Percent P = strtol(P_str, NULL, 10);  // TODO: proper convert function
-            promo_set(promo, A, N, B, P);
+            store_res = store_update_promo(store, Aid, N, Bid, P);
+            if (store_res == RES_FUCK) return LOOP_FUCK;
             break;
         }
         case CMD_CART: {
             char *cid = PARSE_ARG();
-            struct Cart *cart = new_cart(cid);
-            if (cart == NULL) return LOOP_FUCK;  // fucking in new_cart
-            struct MapEntry *cart_entry = map_assign(carts, cart_id(cart), cart);
-            if (NULL_then_fuck(cart_entry, FUCK_OOM)) {
-                free_cart(cart);
-                return LOOP_FUCK;
-            }
+            store_res = store_new_cart(store, cid);
+            if (store_res == RES_FUCK) return LOOP_FUCK;
             break;
         }
         case CMD_ADD: {
             char *cid = PARSE_ARG(), *pid = PARSE_ARG(), *qty_str = PARSE_ARG();
-            struct Cart *cart = find_cart(carts, cid);
-            if (NULL_then_err(cart, ERR_NO_CART)) break;
-            struct Prod *prod = find_prod(prods, pid);
-            if (NULL_then_err(prod, ERR_NO_PROD)) break;
             size_t qty = qty_from_str(qty_str);
             if (qty == 0) {
                 FUCKING(FUCK_ZERO_QTY);
                 return LOOP_FUCK;
             }
-            if (!cart_add(cart, prod, qty)) return LOOP_FUCK;  // fucking OOM in cart_add
+            store_res = store_cart_add(store, cid, pid, qty);
+            if (store_res == RES_ERR) store_res = RES_OK;  // error handled
+            if (store_res == RES_FUCK) return LOOP_FUCK;
             break;
         }
         case CMD_CHECKOUT: {
             char *cid = PARSE_ARG();
-            struct Cart *cart = find_cart(carts, cid);
-            if (NULL_then_err(cart, ERR_NO_CART)) break;
-            cart_checkout(cart, prods, promo);
-            map_erase(carts, cid);  // close (free) the cart
+            store_res = store_cart_checkout(store, cid);
+            if (store_res == RES_ERR) store_res = RES_OK;  // error handled
+            if (store_res == RES_FUCK) return LOOP_FUCK;
             break;
         }
         case CMD_QUERY: {
             char *pid = PARSE_ARG();
-            struct Prod *prod = find_prod(prods, pid);
-            if (NULL_then_err(prod, ERR_NO_PROD)) break;
-            prod_query(prod);
+            store_res = store_prod_query(store, pid);
+            if (store_res == RES_ERR) store_res = RES_OK;  // error handled
+            if (store_res == RES_FUCK) return LOOP_FUCK;
             break;
         }
         case CMD_REPORT: {
-            report(prods);
+            store_res = store_report(store);
+            if (store_res == RES_FUCK) return LOOP_FUCK;
             break;
         }
         case CMD_SAVE: {
@@ -149,11 +132,16 @@ static enum LoopAction commands_handler(struct Store *store) {
         }
         case CMD_QUIT:
             puts("BYE");
+            if (tok_state != NULL) {
+                FUCKING(FUCK_INPUT_ARGUMENT);
+                return LOOP_FUCK;
+            }
             return LOOP_QUIT;
         default:
             FUCKING(FUCK_INPUT_COMMAND);
             return LOOP_FUCK;
     }
+    assert(store_res == RES_OK);
     if (tok_state != NULL) {
         FUCKING(FUCK_INPUT_ARGUMENT);
         return LOOP_FUCK;

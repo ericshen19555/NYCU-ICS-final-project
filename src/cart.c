@@ -64,7 +64,7 @@ void free_cart_cb(void *cart) {
     free_cart((struct Cart *)cart);
 }
 
-struct Cart *find_cart(struct Map *carts, char *cid) {
+struct Cart *find_cart(struct Map *carts, const char *cid) {
     struct MapEntry *entry = map_find(carts, cid);
     if (entry == map_end(carts)) return NULL;
     return map_entry_val(carts, entry);
@@ -143,6 +143,7 @@ void cart_checkout(struct Cart *cart, struct Map *prods, struct Promo *promo) {
     (void)cost;
 
     // TODO: Gifts   -> gift.h ?
+    size_t expected_gift_count = total / 1000;
     (void)prods;
 
     // TODO:
