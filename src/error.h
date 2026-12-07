@@ -44,5 +44,7 @@ enum Result {
     RES_FUCK
 };
 
+__attribute__((access(none, 1)))
 bool NULL_then_fuck(const void *ptr, const char *FUCK_msg);
+__attribute__((access(none, 1)))
 bool NULL_then_err (const void *ptr, const char *ERR_msg);
