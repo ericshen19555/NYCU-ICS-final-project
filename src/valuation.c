@@ -1,5 +1,6 @@
 #include "common.h"
 #include "valuation.h"
+
 #include <stdlib.h>
 #include <errno.h>
 #include <limits.h>
@@ -16,9 +17,4 @@ Money price_from_str(char *price_str) {
     char *endptr;
     errno = 0;
     return (int)strtol(price_str, &endptr, 10);
-}
-
-void report(struct Map *prods) {
-    // TODO
-    (void)prods;
 }

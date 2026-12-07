@@ -20,6 +20,7 @@ struct Prod {
     char name[MAX_NAME_SIZ];
     Money price;  // -1: no price
     size_t stock;
+    Money value;
     struct List *batches;  // List[Batch*]
 };
 
@@ -47,6 +48,14 @@ Money prod_price(const struct Prod *prod) {
     return prod->price;
 }
 
+size_t prod_stock(const struct Prod *prod) {
+    return prod->stock;
+}
+
+Money prod_value(const struct Prod *prod) {
+    return prod->value;
+}
+
 struct Prod *prod_from_id(const char *pid) {
     assert(pid != NULL);
     return container_of(pid, struct Prod, pid);
@@ -66,6 +75,7 @@ struct Prod *new_prod(const char *pid, const char *name) {
     }
     prod->price = -1;
     prod->stock = 0;
+    prod->value = 0;
     return prod;
 }
 
@@ -110,6 +120,7 @@ enum Result prod_add_batch(struct Prod *prod, const struct Batch *batch) {
     assert(prod != NULL);
     assert(batch != NULL);
     prod->stock += batch_qty(batch);
+    prod->value += (Money)batch_qty(batch) * batch_cost(batch);
     if (NULL_then_fuck(list_push_back(prod->batches, &batch), FUCK_OOM)) return RES_FUCK;
     return RES_OK;
 }
@@ -133,6 +144,7 @@ Money prod_take_batch_qty(struct Prod *prod, size_t qty) {
         assert(sub);
         if (qty < sub) sub = qty;
         qty -= sub;
+        prod->value -= (Money)sub * batch_cost(batch);
         cost += batch_take_qty(batch, sub);
         if (batch_qty(batch) == 0) {
             list_pop_front(prod->batches);

@@ -3,6 +3,7 @@
 #include "valuation.h"
 
 struct Prod;
+struct Map;  // data_struct/map.h
 
 uint64_t prod_hash_pid(const void *pid);
 int prod_cmp_pid(const void *pid1, const void *pid2);
@@ -11,6 +12,8 @@ bool prod_equal_pid(const void *pid1, const void *pid2);
 const char *prod_id(const struct Prod *prod);
 const char *prod_name(const struct Prod *prod);
 Money prod_price(const struct Prod *prod);
+size_t prod_stock(const struct Prod *prod);
+Money prod_value(const struct Prod *prod);
 
 struct Prod *prod_from_id(const char *pid);
 struct Prod *new_prod(const char *pid, const char *name);
