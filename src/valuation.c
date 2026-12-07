@@ -5,6 +5,26 @@
 #include <errno.h>
 #include <limits.h>
 
+Money val_revenue(const struct Valuation *val) {
+    assert(val != NULL);
+    return val->revenue;
+}
+Money val_cogs(const struct Valuation *val) {
+    assert(val != NULL);
+    return val->cogs;
+}
+Money val_gift_cost(const struct Valuation *val) {
+    assert(val != NULL);
+    return val->gift_cost;
+}
+
+void val_record(struct Valuation *val, Money total, Money cost, Money gift_cost) {
+    assert(val != NULL);
+    val->revenue   += total;
+    val->cogs      += cost;
+    val->gift_cost += gift_cost;
+}
+
 size_t qty_from_str(const char *qty_str) {
     // TODO: handle errors (FUCKING)
     char *endptr;

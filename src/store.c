@@ -8,6 +8,7 @@
 #include "gift.h"
 #include "batch.h"
 #include "promotion.h"
+#include "valuation.h"
 #include "data_struct/map.h"
 #include "data_struct/vector.h"
 
@@ -22,6 +23,7 @@ struct Store {
     struct Map   *carts;  // Map[cid*, cart*]
     struct Map   *prods;  // Map[pid*, prod*]
     struct Gift  *gift;   // Vector -> Heap
+    struct Valuation val;
 };
 
 struct Store *new_store() {
@@ -43,7 +45,8 @@ struct Store *new_store() {
         .promo = promo,
         .carts = carts,
         .prods = prods,
-        .gift  = gift
+        .gift  = gift,
+        .val   = {0}
     };
     return store;
 }
@@ -253,9 +256,8 @@ enum Result store_cart_checkout(struct Store *store, const char *cid) {
 
     Money profit = total - cost - gift_cost;
     printf("PROFIT %" PRIMoney "\n", profit);
-    
-    // TODO:
-    // Add TOTAL, COST and the gift cost to the accumulated revenue, cost of goods sold and gift cost. -> store.h ?
+
+    val_record(&store->val, total, cost, gift_cost);
 
     res = RES_OK;
 cleanup:
