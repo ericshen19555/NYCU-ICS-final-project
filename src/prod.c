@@ -163,7 +163,6 @@ Money prod_take_batch_qty(struct Prod *prod, size_t qty) {
 void prod_set_price(struct Prod *prod, Money price) {
     assert(prod != NULL);
     prod->price = price;
-    printf("OK PRICE %s %" PRIMoney "\n", prod->pid, price);
 }
 
 void prod_query(const struct Prod *prod) {

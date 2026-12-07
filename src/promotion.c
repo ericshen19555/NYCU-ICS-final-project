@@ -57,7 +57,6 @@ void promo_set(struct Promo *promo, const struct Prod *trigger_prod, size_t min_
         .target_prod = target_prod, 
         .price_pct = price_pct
     };
-    puts("OK PROMO");
 }
 
 struct PromoCtx *promo_get_ctx(const struct Promo *promo, const struct Cart *cart) {
@@ -79,8 +78,12 @@ Percent promo_get_pct(const struct PromoCtx *ctx, const struct Prod *query_prod)
     assert(ctx != NULL);
     assert(query_prod != NULL);
     const struct Promo *promo = ctx->promo;
-    if (promo->has_promo && prod_equal_pid(prod_id(query_prod), prod_id(promo->target_prod)) && ctx->triggered) {
-        return promo->price_pct;
+    if (promo->has_promo) {
+        const char *query_pid  = prod_id(query_prod);
+        const char *target_pid = prod_id(promo->target_prod);
+        if (prod_equal_pid(&query_pid, &target_pid) && ctx->triggered) {
+            return promo->price_pct;
+        }
     }
     return (Percent)100;
 }

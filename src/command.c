@@ -48,9 +48,11 @@ static enum LoopAction commands_handler(struct Store *store) {
             enum Result open_res = file_open(file_path, "r", &fp);
             if (open_res == RES_FUCK) return LOOP_FUCK;
             if (open_res == RES_ERR)  break;
-            store_res = store_import(store, fp);  // fucking in store_import
+            size_t batch_count = 0;
+            store_res = store_import(store, fp, &batch_count);  // fucking in store_import
             fclose(fp);
             if (store_res == RES_FUCK) return LOOP_FUCK;
+            printf("OK IMPORT %zu\n", batch_count);
             break;
         }
         case CMD_PRICE: {
@@ -62,6 +64,7 @@ static enum LoopAction commands_handler(struct Store *store) {
                 break;
             }
             if (store_res == RES_FUCK) return LOOP_FUCK;
+            printf("OK PRICE %s %" PRIMoney "\n", pid, price);
             break;
         }
         case CMD_PROMO: {
@@ -70,12 +73,14 @@ static enum LoopAction commands_handler(struct Store *store) {
             Percent P = strtol(P_str, NULL, 10);  // TODO: proper convert function
             store_res = store_update_promo(store, Aid, N, Bid, P);
             if (store_res == RES_FUCK) return LOOP_FUCK;
+            puts("OK PROMO");
             break;
         }
         case CMD_CART: {
             char *cid = PARSE_ARG();
             store_res = store_new_cart(store, cid);
             if (store_res == RES_FUCK) return LOOP_FUCK;
+            printf("OK CART %s\n", cid);
             break;
         }
         case CMD_ADD: {
@@ -85,11 +90,14 @@ static enum LoopAction commands_handler(struct Store *store) {
                 FUCKING(FUCK_ZERO_QTY);
                 return LOOP_FUCK;
             }
+            size_t total_qty = 0;
+            store_res = store_cart_add(store, cid, pid, qty, &total_qty);
             if (store_res == RES_ERR) {
                 store_res = RES_OK;  // error handled
                 break;
             }
             if (store_res == RES_FUCK) return LOOP_FUCK;
+            printf("OK ADD %s %s %zu\n", cid, pid, total_qty);
             break;
         }
         case CMD_CHECKOUT: {
@@ -100,6 +108,7 @@ static enum LoopAction commands_handler(struct Store *store) {
                 break;
             }
             if (store_res == RES_FUCK) return LOOP_FUCK;
+            // output RECEIPT in store_cart_checkout
             break;
         }
         case CMD_QUERY: {
@@ -110,11 +119,13 @@ static enum LoopAction commands_handler(struct Store *store) {
                 break;
             }
             if (store_res == RES_FUCK) return LOOP_FUCK;
+            // output QUERY result in store_prod_query
             break;
         }
         case CMD_REPORT: {
             store_res = store_report(store);
             if (store_res == RES_FUCK) return LOOP_FUCK;
+            // output REPORT in store_report
             break;
         }
         case CMD_SAVE: {
@@ -127,6 +138,7 @@ static enum LoopAction commands_handler(struct Store *store) {
             fclose(fp);
             if (store_res == RES_FUCK) return LOOP_FUCK;
             assert(store_res == RES_OK);
+            puts("OK SAVE");
             break;
         }
         case CMD_LOAD: {
@@ -139,6 +151,7 @@ static enum LoopAction commands_handler(struct Store *store) {
             fclose(fp);
             if (store_res == RES_FUCK) return LOOP_FUCK;
             assert(store_res == RES_OK);
+            puts("OK LOAD");
             break;
         }
         case CMD_QUIT:

@@ -20,7 +20,7 @@ void free_cart(struct Cart *cart);
 void free_cart_cb(void *cart);
 
 struct Cart *find_cart(struct Map *carts, const char *cid);
-bool cart_add(struct Cart *cart, const char *pid, size_t qty);
+bool cart_add(struct Cart *cart, const char *pid, size_t qty, size_t *out_qty);
 size_t cart_query_qty(const struct Cart *cart, const char *pid);
 
 void cart_sort_entries(struct Cart *cart, CartKeyCmpFn);

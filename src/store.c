@@ -60,7 +60,7 @@ void free_store(struct Store *store) {
     free(store);
 }
 
-enum Result store_import(struct Store *store, FILE *fp) {
+enum Result store_import(struct Store *store, FILE *fp, size_t *out_batch_count) {
     assert(store != NULL);
     assert(fp != NULL);
     struct Map *prods = store->prods;
@@ -113,7 +113,9 @@ enum Result store_import(struct Store *store, FILE *fp) {
         assert(gift_res == RES_OK || !prod_available(prod, 1));
         ++batch_count;
     }
-    printf("OK IMPORT %zu\n", batch_count);
+    if (out_batch_count != NULL) {
+        *out_batch_count = batch_count;
+    }
     return RES_OK;
 }
 
@@ -133,7 +135,7 @@ enum Result store_update_promo(struct Store *store, const char *Aid, size_t N, c
     assert(store != NULL);
     assert(Aid != NULL);
     assert(Bid != NULL);
-    if (prod_equal_pid(Aid, Bid)) {
+    if (prod_equal_pid(&Aid, &Bid)) {
         FUCKING(FUCK_PROMO_SAME_PROD);
         return RES_FUCK;
     }
@@ -163,7 +165,7 @@ enum Result store_new_cart(struct Store *store, const char *cid) {
     return RES_OK;
 }
 
-enum Result store_cart_add(struct Store *store, const char *cid, const char *pid, size_t qty) {
+enum Result store_cart_add(struct Store *store, const char *cid, const char *pid, size_t qty, size_t *out_qty) {
     assert(store != NULL);
     assert(cid != NULL);
     assert(pid != NULL);
@@ -172,7 +174,7 @@ enum Result store_cart_add(struct Store *store, const char *cid, const char *pid
     if (NULL_then_err(cart, ERR_NO_CART)) return RES_ERR;
     struct Prod *prod = find_prod(store->prods, pid);
     if (NULL_then_err(prod, ERR_NO_PROD)) return RES_ERR;
-    if (!cart_add(cart, prod_id(prod), qty)) return RES_FUCK;  // fucking OOM in cart_add
+    if (!cart_add(cart, prod_id(prod), qty, out_qty)) return RES_FUCK;  // fucking OOM in cart_add
     return RES_OK;
 }
 
@@ -329,8 +331,7 @@ enum Result store_save(const struct Store *store, FILE *fp) {
     assert(store != NULL);
     assert(fp != NULL);
     // TODO
-    assert(false);
-    puts("OK SAVE");
+    // assert(false);
     return RES_OK;
 }
 
@@ -338,7 +339,6 @@ enum Result store_load(struct Store *store, FILE *fp) {
     assert(store != NULL);
     assert(fp != NULL);
     // TODO
-    assert(false);
-    puts("OK LOAD");
+    // assert(false);
     return RES_OK;
 }

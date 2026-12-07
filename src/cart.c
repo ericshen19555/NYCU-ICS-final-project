@@ -68,7 +68,7 @@ struct Cart *find_cart(struct Map *carts, const char *cid) {
     return *(struct Cart **)map_entry_val(carts, entry);
 }
 
-bool cart_add(struct Cart *cart, const char *pid, size_t qty) {
+bool cart_add(struct Cart *cart, const char *pid, size_t qty, size_t *out_qty) {
     assert(cart != NULL);
     assert(pid != NULL);
     assert(qty != 0);
@@ -79,7 +79,11 @@ bool cart_add(struct Cart *cart, const char *pid, size_t qty) {
         entry = map_insert(mp, &pid, &zero);
         if (NULL_then_fuck(entry, FUCK_OOM)) return false;
     }
-    *(size_t *)map_entry_val(mp, entry) += qty;
+    size_t *total = map_entry_val(mp, entry);
+    *total += qty;
+    if (out_qty != NULL) {
+        *out_qty = *total;
+    }
     return true;
 }
 
