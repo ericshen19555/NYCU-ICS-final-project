@@ -18,7 +18,7 @@ static int giftcand_cmp(const void *cand1_void, const void *cand2_void) {
     if (cand1->key != cand2->key) {
         return (cand1->key > cand2->key) - (cand1->key < cand2->key);
     }
-    return prod_cmp_pid(cand1->prod, cand2->prod);
+    return prod_cmp_pid(&cand1->prod, &cand2->prod);
 }
 
 static Money giftcand_calc_key(const struct Prod *prod) {
