@@ -293,7 +293,9 @@ static struct Vector *store_sorted_pid(struct Map *prods) {
     for (const struct MapEntry *entry = map_begin(prods); entry != map_end(prods); entry = map_entry_next(prods, entry)) {
         vector_push_back(vec, map_entry_key(prods, entry));
     }
-    qsort(vector_data(vec), vector_size(vec), sizeof(const char *), prod_cmp_pid);
+    if (!vector_empty(vec)) {
+        qsort(vector_data(vec), vector_size(vec), sizeof(const char *), prod_cmp_pid);
+    }
     return vec;
 }
 
