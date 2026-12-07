@@ -23,7 +23,7 @@ struct Promo *new_promo() {
     struct Promo *promo = malloc(sizeof(struct Promo));
     if (promo == NULL) return NULL;
     *promo = (struct Promo){
-        .has_promo = true, 
+        .has_promo = false, 
         .trigger_prod = NULL, 
         .min_qty = 0, 
         .target_prod = NULL, 
