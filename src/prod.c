@@ -38,22 +38,27 @@ bool prod_equal_pid(const void *pid1, const void *pid2) {
 }
 
 const char *prod_id(const struct Prod *prod) {
+    assert(prod != NULL);
     return prod->pid;
 }
 
 const char *prod_name(const struct Prod *prod) {
+    assert(prod != NULL);
     return prod->name;
 }
 
 Money prod_price(const struct Prod *prod) {
+    assert(prod != NULL);
     return prod->price;
 }
 
 size_t prod_stock(const struct Prod *prod) {
+    assert(prod != NULL);
     return prod->stock;
 }
 
 Money prod_value(const struct Prod *prod) {
+    assert(prod != NULL);
     return prod->value;
 }
 
