@@ -300,9 +300,10 @@ enum Result store_cart_checkout(struct Store *store, const char *cid) {
         gift_cost += prod_take_batch_qty(prod, 1);
         ++got_gift;
     }
-    if (expected_gift == 0) {
+    if (got_gift == 0) {
         puts("GIFT none");
-    } else if (got_gift < expected_gift) {
+    }
+    if (got_gift < expected_gift) {
         printf("GIFT_SHORT %zu\n", expected_gift - got_gift);
     }
 
