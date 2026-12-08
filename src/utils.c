@@ -40,3 +40,31 @@ bool strlcpy_overflow_then_fuck(char *dest, const char *src, size_t n) {
     }
     return false;
 }
+
+size_t strlcpy(char *dest, const char *src, size_t size) {
+    size_t src_len = strlen(src);
+    if (size > 0) {
+        size_t copy_len = (src_len >= size) ? (size - 1) : src_len;
+        memcpy(dest, src, copy_len);
+        dest[copy_len] = '\0';
+    }
+    return src_len;
+}
+
+char *strtok_r(char *str, const char *delim, char **saveptr) {
+    if (str == NULL) str = *saveptr;
+    str += strspn(str, delim);
+    if (*str == '\0') {
+        *saveptr = str;
+        return NULL;  // end of string
+    }
+    char *tok = str;
+    str = tok + strcspn(tok, delim);
+    if (*str == '\0') {
+        *saveptr = str;
+    } else {
+        *str = '\0';
+        *saveptr = str + 1;
+    }
+    return tok;
+}
