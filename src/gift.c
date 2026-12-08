@@ -38,7 +38,7 @@ static void init_giftcand(const struct Prod *prod, struct GiftCand *cand) {
     };
 }
 
-struct Gift *new_gift() {
+struct Gift *new_gift(void) {
     struct Vector *vec = new_vector(sizeof(struct GiftCand), NULL);
     if (vec == NULL) return NULL;
     return (struct Gift *)vec;

@@ -42,7 +42,7 @@ struct Store {
     struct Valuation val;
 };
 
-struct Store *new_store() {
+struct Store *new_store(void) {
     struct Store *store = malloc(sizeof(struct Store));
     struct Promo *promo = new_promo();
     struct Map   *carts = new_map(sizeof(char *), sizeof(struct Cart *), cart_hash_cid, cart_equal_cid, NULL, free_cart_cb);

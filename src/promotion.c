@@ -20,7 +20,7 @@ struct PromoCtx {
     bool triggered;
 };
 
-struct Promo *new_promo() {
+struct Promo *new_promo(void) {
     struct Promo *promo = malloc(sizeof(struct Promo));
     if (promo == NULL) return NULL;
     promo_reset(promo);
