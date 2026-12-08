@@ -76,6 +76,13 @@ void free_store(struct Store *store) {
     free(store);
 }
 
+static enum Result store_gift_update(struct Gift *gift, const struct Prod *prod) {
+    enum Result gift_res = gift_update(gift, prod);
+    if (gift_res == RES_FUCK) return RES_FUCK;  // fucking OOM in gift_update
+    assert(gift_res == RES_OK || !prod_available(prod, 1));
+    return RES_OK;
+}
+
 // when prod not found, insert if name is given (not NULL) else FUCK_LOAD_BATCH_NO_PROD
 static enum Result store_add_batch(struct Store *store, const char *pid, const char *name, size_t qty, Money cost, size_t *next_batch_id_ptr) {
     assert(store != NULL);
@@ -104,9 +111,7 @@ static enum Result store_add_batch(struct Store *store, const char *pid, const c
         return RES_FUCK;
     }
     assert(prod_res == RES_OK);
-    enum Result gift_res = gift_update(store->gift, prod);
-    if (gift_res == RES_FUCK) return RES_FUCK;  // fucking OOM in gift_update
-    assert(gift_res == RES_OK || !prod_available(prod, 1));
+    if (store_gift_update(store->gift, prod) == RES_FUCK) return RES_FUCK;
     return RES_OK;
 }
 
@@ -151,9 +156,7 @@ enum Result store_prod_price(struct Store *store, const char *pid, Money price) 
     struct Prod *prod = find_prod(store->prods, pid);
     if (NULL_then_err(prod, ERR_NO_PROD)) return RES_ERR;
     prod_set_price(prod, price);
-    enum Result gift_res = gift_update(store->gift, prod);
-    if (gift_res == RES_FUCK) return RES_FUCK;  // fucking OOM in gift_update
-    assert(gift_res == RES_OK || !prod_available(prod, 1));
+    if (store_gift_update(store->gift, prod) == RES_FUCK) return RES_FUCK;
     return RES_OK;
 }
 
@@ -242,7 +245,7 @@ static bool checkout_take_stock_cb(const char *pid, size_t qty, void *vctx) {
     assert(prod != NULL);
     struct CheckoutStockCtx *ctx = vctx;
     ctx->cost += prod_take_batch_qty(prod, qty);
-    gift_update(ctx->gift, prod);
+    if (store_gift_update(ctx->gift, prod) == RES_FUCK) return false;
     return true;
 }
 
@@ -282,7 +285,10 @@ enum Result store_cart_checkout(struct Store *store, const char *cid) {
         .cost = 0,
         .gift = store->gift
     };
-    cart_foreach(cart, checkout_take_stock_cb, &stock_ctx);
+    if (!cart_foreach(cart, checkout_take_stock_cb, &stock_ctx)) {
+        res = RES_FUCK;  // fucking OOM in checkout_take_stock_cb-store_gift_update
+        goto cleanup;
+    }
     Money cost = stock_ctx.cost;
 
     printf("TOTAL %" PRIMoney "\n", total);
@@ -298,6 +304,10 @@ enum Result store_cart_checkout(struct Store *store, const char *cid) {
         Money unit_cost = prod_oldest_batch_cost(prod);
         printf("GIFT %s @%" PRIMoney "\n", prod_id(prod), unit_cost);
         gift_cost += prod_take_batch_qty(prod, 1);
+        if (store_gift_update(store->gift, prod) == RES_FUCK) {
+            res = RES_FUCK;  // fucking OOM in store_gift_update
+            goto cleanup;
+        }
         ++got_gift;
     }
     if (got_gift == 0) {
