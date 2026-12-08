@@ -25,7 +25,7 @@
     fprintf(stderr, FUCK_PREFIX "%s (at %s:%d)\n", msg, __FILE_NAME__, __LINE__)
 
 #define NULL_then_fuck(ptr, msg) \
-    ((ptr) == NULL ? ((msg) ? FUCKING(msg) : (void)0), true : false)
+    ((ptr) == NULL ? (((msg) ? FUCKING(msg) : (void)0), true) : false)
 
 // expected errors
 #define ERR_PREFIX          "ERR "
