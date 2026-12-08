@@ -232,11 +232,17 @@ static bool checkout_price_prod_cb(const char *pid, size_t qty, void *vctx) {
     return true;
 }
 
-static bool checkout_take_stock_cb(const char *pid, size_t qty, void *cost_ptr) {
+struct CheckoutStockCtx {
+    Money cost;
+    struct Gift *gift;
+};
+
+static bool checkout_take_stock_cb(const char *pid, size_t qty, void *vctx) {
     struct Prod *prod = prod_from_id(pid);
     assert(prod != NULL);
-    Money *cost = cost_ptr;
-    *cost += prod_take_batch_qty(prod, qty);
+    struct CheckoutStockCtx *ctx = vctx;
+    ctx->cost += prod_take_batch_qty(prod, qty);
+    gift_update(ctx->gift, prod);
     return true;
 }
 
@@ -272,8 +278,12 @@ enum Result store_cart_checkout(struct Store *store, const char *cid) {
     Money total = price_ctx.total;
 
     // Take stock
-    Money cost = 0;
-    cart_foreach(cart, checkout_take_stock_cb, &cost);
+    struct CheckoutStockCtx stock_ctx = {
+        .cost = 0,
+        .gift = store->gift
+    };
+    cart_foreach(cart, checkout_take_stock_cb, &stock_ctx);
+    Money cost = stock_ctx.cost;
 
     printf("TOTAL %" PRIMoney "\n", total);
     printf("COST %"  PRIMoney "\n", cost);
