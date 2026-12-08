@@ -4,7 +4,7 @@ Unzip this package and use the folder as your **project folder**: write your `.c
 
 | Item | What it is |
 | --- | --- |
-| `assignment.pdf` | The assignment. Read it first |
+| `docs/assignment.pdf` | The assignment. Read it first |
 | `Makefile` | Builds your program. List your files in it |
 | `checker.c` | Runs your program on the public tests |
 | `tests/P01` to `tests/P10` | The 10 public tests |

@@ -11,7 +11,7 @@
 | GitHub Repo | `<https://github.com/ericshen19555/...>` |
 | 作業系統 | Ubuntu 26.04.1 LTS (`Linux 7.2.6-070206-generic x86_64`) |
 | 開發環境 | VS Code / `Python 3.14.4` / `gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0` / `GNU Make 4.4.1` / `GNU gperf 3.3` / `gcovr 7.2` |
-| 專案規模 | `src/` 共 2,932 行（含 `gperf` 生成檔 152 行）、`unit_test/` 共 2,922 行、累計 140 筆 commits |
+| 專案規模 | `src/` 共 2,928 行（含 `gperf` 生成檔 152 行）、`unit_test/` 共 2,922 行、累計 142 筆 commits |
 | 是否使用 AI | 是（Google 搜尋 AI 用於設計決策問答，Gemini 用於補齊 unitest 與生成對拍腳本，以及根據完整 `git log` 產生此報告的初稿，因為我記性很差。其餘所有程式碼、註解、報錯字串與 commit 訊息皆為手寫） |
 
 ---
@@ -24,7 +24,7 @@
 
 ```mermaid
 flowchart TD
-    main["main.c (11 lines)"] --> command["command.c / command.h"]
+    main["main.c (7 lines)"] --> command["command.c / command.h"]
     command --> gperf["command_hash/commands.gperf -> command_hash.h"]
     command --> store["store.c / store.h"]
 
@@ -59,7 +59,7 @@ flowchart TD
 
 | 檔案 | 職責 | 主要內容與函式 |
 | :--- | :--- | :--- |
-| `src/main.c` | 程式進入點 | 全長只有 11 行，呼叫 `command_loop()` 並依 `enum LoopAction` 決定回傳 `0` 或 `1`，就醬 |
+| `src/main.c` | 程式進入點 | 全長只有 7 行，呼叫 `command_loop()` 並依 `enum LoopAction` 決定回傳 `0` 或 `1`，就醬 |
 | `src/common.h` | 共用基礎標頭 | 引入 `<stdint.h>`、`<stdbool.h>`、`<stddef.h>`、`<assert.h>` 與專案本體 `error.h` (?) |
 | `src/error.h` / `error.c` | 錯誤狀態與輸出 | 定義 `enum Result`（`RES_OK`, `RES_ERR`, `RES_FUCK`）、`FUCKING()` / `NULL_then_fuck()` Macro、`ERRING()` / `ERRING_PID()` 與 `NULL_then_err()` |
 | `src/utils.h` / `utils.c` | 通用工具與字串實作 | `container_of` 巨集、`readline()`、`no_readline_then_fuck()`、`not_eol_then_fuck()`、`strlcpy_overflow_then_fuck()`，以及手寫 ISO C11 版的 `strlcpy()` 與 `strtok_r()` |
@@ -391,12 +391,12 @@ Result: 10 of 10 tests passed.
   - Cause：因為我的泛型 `List` 與 `Map` 是把元素 inline 塞在節點裡，當存入 `struct Batch *`、`struct Prod *`、`struct Cart *` 或 `const char *` 時，容器內存的是一個「指標槽位」，所以 `map_insert()` / `map_find()` / `list_node_data()` / `free_fn(void *)` 期待傳入或回傳的其實是 `T **`，而不是 `T *`。結果我在 `batch.c`、`cart.c`、`prod.c`、`store.c` 十幾處直接傳入 `prod`/`cid`/`pid`（漏了 `&`），或把 callback 參數直接強轉成 `(struct Batch *)batch` 而不是 `*(struct Batch **)batch` 去解參考。更慘的是在 `b3c20cd` 一口氣修完這四個檔案後，40 分鐘後又在 `aff2ac4` 抓到 `gift.c` 的 `prod_cmp_pid(cand1->prod, cand2->prod)` 也忘記取 `&`：因為 `struct Prod` 第一個成員就是 `char pid[16]` 陣列，沒加 `&` 會讓 `*(const char **)` 直接把商品 ID 的前 8 個字元當成記憶體位址去讀。
   - Fix：全面改用 `&ptr` 傳入槽位位址並以 `*(T **)raw_ptr` 取回本體指標，外加 `gift.c` 補上 `&cand1->prod` 與 `&cand2->prod`。
 
-### 5.3 開發與 Debug 紀錄（140 筆 Commit 實錄與精神狀態彩蛋）
+### 5.3 開發與 Debug 紀錄（142 筆 Commit 實錄與精神狀態彩蛋）
 
 回頭統計這 140 筆 commits 的時間分布：
 - 11/05 到 11/23 總共只推了 15 筆，作息正常到看不出來是個 CS 學生，都在白天冷靜研究 `gperf` 與設計 linked list API。
 - 12/01 到 12/05 推了 44 筆，進入高強度的 `Map` 實作、架構拆檔與 iterative Merge Sort 階段。
-- 12/06 到 12/08 最後三天直接飆了 81 筆（佔總數 57.9%，光 12/07 一天就有 37 筆），晚上 20:00 是單小時高峰（27 筆，剛跑範測 debug 完分段 commit），凌晨 00:00 到 03:00 累積了 24 筆，至於早上 04:00 到 08:00 則是 0 筆（在補眠）。
+- 12/06 到 12/08 最後三天直接飆了 82 筆（佔總數 57.7%，光 12/07 一天就有 37 筆），晚上 20:00 是單小時高峰（27 筆，剛跑範測 debug 完分段 commit），凌晨 00:00 到 03:00 累積了 24 筆，至於早上 04:00 到 08:00 則是 0 筆（在補眠）。
 
 順便把寫到一半精神逐漸失常的 commit 訊息跟 `src/error.h` 的報錯詞彙整理在下面當作紀念：
 
@@ -442,7 +442,7 @@ Result: 10 of 10 tests passed.
 | 項目 | 內容 |
 | :--- | :--- |
 | 使用工具 | Google 搜尋 AI、Gemini |
-| 整體佔比與邊界 | 專案本體（`src/` 2,932 行）、模組架構、註解、報錯字串與所有 commit 訊息皆為 100% 手寫；Google 搜尋 AI 用於寫前確認決策；Gemini 僅用於補齊 `unit_test/`（2,922 行）與生成隨機對拍腳本，凡由 AI 產出的檔案皆在檔頭加上 `Credit`；此報告則由 Gemini 依照完整 `git log` 產生初稿後由我潤飾並完整審過，確保真實性。 |
+| 整體佔比與邊界 | 專案本體（`src/` 2,928 行）、模組架構、註解、報錯字串與所有 commit 訊息皆為 100% 手寫；Google 搜尋 AI 用於寫前確認決策；Gemini 僅用於補齊 `unit_test/`（2,922 行）與生成隨機對拍腳本，凡由 AI 產出的檔案皆在檔頭加上 `Credit`；此報告則由 Gemini 依照完整 `git log` 產生初稿後由我潤飾並完整審過，確保真實性。 |
 
 | # | 使用目的 | 採納、修改或拒絕的內容 | 驗證方式 |
 | :-: | :--- | :--- | :--- |

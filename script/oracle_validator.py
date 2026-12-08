@@ -8,8 +8,8 @@ Store Inventory and Multi-Batch Pricing System — Reference Oracle & Constraint
 1. 完整實作題目規格書 (Section 1 ~ 5 & Appendix A) 的所有商業邏輯、輸出格式與檔案序列化。
 2. 內建嚴格的 `assert` 斷言，驗證所有輸入限制、狀態不變量 (Invariants) 與 32-bit 整數範圍。
 3. 支援兩種模式：
-   - 獨立標準執行：`python3 oracle_validator.py < input.txt > expected_output.txt`
-   - 內建自測與對拍工具：`python3 oracle_validator.py --self-test` 或 `--diff ./inventory`
+   - 獨立標準執行：`python3 script/oracle_validator.py < input.txt > expected_output.txt`
+   - 內建自測與對拍工具：`python3 script/oracle_validator.py --self-test` 或 `--diff ./inventory`
 """
 
 from __future__ import annotations

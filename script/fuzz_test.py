@@ -2,9 +2,9 @@
 
 import difflib, os, random, shutil, string, subprocess, sys, time
 
-ROOT = os.path.abspath(".")
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 C_BIN = os.path.join(ROOT, "inventory")
-PY_ORACLE = os.path.join(ROOT, "oracle_validator.py")
+PY_ORACLE = os.path.join(ROOT, "script", "oracle_validator.py")
 WORK_DIR = "/tmp/ics_full_fuzz"
 
 def cmd_count_curve(round_idx):
