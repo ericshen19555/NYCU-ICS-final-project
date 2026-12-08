@@ -49,7 +49,10 @@ static enum LoopAction commands_handler(struct Store *store) {
             FILE *fp = NULL;
             enum Result open_res = file_open(file_path, "r", &fp);
             if (open_res == RES_FUCK) return LOOP_FUCK;
-            if (open_res == RES_ERR)  break;
+            if (open_res == RES_ERR)  {
+                store_res = RES_OK;  // error handled
+                break;
+            }
             size_t batch_count = 0;
             store_res = store_import(store, fp, &batch_count);  // fucking in store_import
             fclose(fp);
@@ -139,8 +142,11 @@ static enum LoopAction commands_handler(struct Store *store) {
             FILE *fp = NULL;
             enum Result open_res = file_open(file_path, "w", &fp);
             if (open_res == RES_FUCK) return LOOP_FUCK;
-            if (open_res == RES_ERR)  break;
-            enum Result store_res = store_save(store, fp);
+            if (open_res == RES_ERR)  {
+                store_res = RES_OK;  // error handled
+                break;
+            }
+            store_res = store_save(store, fp);
             fclose(fp);
             if (store_res == RES_FUCK) return LOOP_FUCK;
             assert(store_res == RES_OK);
@@ -152,8 +158,11 @@ static enum LoopAction commands_handler(struct Store *store) {
             FILE *fp = NULL;
             enum Result open_res = file_open(file_path, "r", &fp);
             if (open_res == RES_FUCK) return LOOP_FUCK;
-            if (open_res == RES_ERR)  break;
-            enum Result store_res = store_load(store, fp);
+            if (open_res == RES_ERR)  {
+                store_res = RES_OK;  // error handled
+                break;
+            }
+            store_res = store_load(store, fp);
             fclose(fp);
             if (store_res == RES_FUCK) return LOOP_FUCK;
             assert(store_res == RES_OK);
