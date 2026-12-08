@@ -6,6 +6,8 @@ runs/
 checker.c
 checker
 
+__pycache__
+
 inventory
 
 coverage_*
