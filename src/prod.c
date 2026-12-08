@@ -78,7 +78,10 @@ struct Prod *new_prod(const char *pid, const char *name) {
     struct Prod *prod = malloc(sizeof(struct Prod));
     if (NULL_then_fuck(prod, FUCK_OOM)) return NULL;
     struct List *batches = new_list(sizeof(struct Batch *), free_batch_cb);
-    if (NULL_then_fuck(batches, FUCK_OOM)) return NULL;
+    if (NULL_then_fuck(batches, FUCK_OOM)) {
+        free(prod);
+        return NULL;
+    }
     if (strlcpy_overflow_then_fuck(prod->pid,  pid,  sizeof(prod->pid))
      || strlcpy_overflow_then_fuck(prod->name, name, sizeof(prod->name))) {
         free_prod(prod);
