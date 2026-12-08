@@ -13,6 +13,7 @@ const char *prod_id(const struct Prod *prod);
 const char *prod_name(const struct Prod *prod);
 Money prod_price(const struct Prod *prod);
 size_t prod_stock(const struct Prod *prod);
+size_t prod_batch_count(const struct Prod *prod);
 Money prod_value(const struct Prod *prod);
 
 struct Prod *prod_from_id(const char *pid);
@@ -29,3 +30,5 @@ Money prod_take_batch_qty(struct Prod *prod, size_t qty);
 
 void prod_set_price(struct Prod *prod, Money price);
 void prod_query(const struct Prod *prod);
+
+bool prod_save_batch(const struct Prod *prod, FILE *fp);

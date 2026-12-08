@@ -1,7 +1,34 @@
 #include "common.h"
 #include "utils.h"
 
+#include <stdio.h>
 #include <string.h>
+
+bool readline(char *buf, size_t size, FILE *fp) {
+    assert(buf != NULL);
+    assert(fp != NULL);
+    if (fgets(buf, size, fp) == NULL) return false;
+    buf[strcspn(buf, "\n")] = '\0';  // remove `\n` from idiot `fgets`
+    return true;
+}
+
+bool no_readline_then_fuck(char *buf, size_t size, FILE *fp) {
+    assert(buf != NULL);
+    assert(fp != NULL);
+    if (!readline(buf, size, fp)) {
+        FUCKING(FUCK_READING_LINE);
+        return true;
+    }
+    return false;
+}
+
+bool not_eol_then_fuck(char *tok_state) {
+    if (tok_state != NULL && strtok_r(NULL, SPACES, &tok_state) != NULL) {
+        FUCKING(FUCK_INPUT_ARGUMENT);
+        return true;
+    }
+    return false;
+}
 
 bool strlcpy_overflow_then_fuck(char *dest, const char *src, size_t n) {
     assert(dest != NULL);

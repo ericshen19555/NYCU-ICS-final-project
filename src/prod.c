@@ -57,6 +57,11 @@ size_t prod_stock(const struct Prod *prod) {
     return prod->stock;
 }
 
+size_t prod_batch_count(const struct Prod *prod) {
+    assert(prod != NULL);
+    return list_size(prod->batches);
+}
+
 Money prod_value(const struct Prod *prod) {
     assert(prod != NULL);
     return prod->value;
@@ -179,5 +184,16 @@ void prod_query(const struct Prod *prod) {
         const struct Batch *batch = *(const struct Batch **)list_node_data(node);
         printf("  #%zu qty=%zu cost=%d\n", batch_id(batch), batch_qty(batch), batch_cost(batch));
     }
+}
+
+bool prod_save_batch(const struct Prod *prod, FILE *fp) {
+    assert(prod != NULL);
+    assert(fp != NULL);
+    const struct ListNode *begin = list_begin(prod->batches);
+    const struct ListNode *end = list_end(prod->batches);
+    for (const struct ListNode *node = begin; node != end; node = list_node_next(node)) {
+        const struct Batch *batch = *(const struct Batch **)list_node_data(node);
+        fprintf(fp, "%s %zu %zu %" PRIMoney "\n", prod_id(prod), batch_id(batch), batch_qty(batch), batch_cost(batch));
     }
+    return ferror(fp) == 0;
 }

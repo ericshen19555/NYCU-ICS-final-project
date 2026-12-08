@@ -8,6 +8,7 @@
 #include "store.h"
 #include "cart.h"
 #include "prod.h"
+#include "utils.h"
 #include "promotion.h"
 #include "valuation.h"
 #include "data_struct/map.h"
@@ -22,7 +23,6 @@
 })
 
 char input_line[MAX_LINE_SIZ];
-const char SPACES[] = " \t\n\v\f\r";
 
 static enum Result file_open(const char *file_path, const char *mode, FILE **out_fp) {
     if (NULL_then_fuck(file_path, FUCK_INPUT_ARGUMENT)) return RES_FUCK;
@@ -33,8 +33,10 @@ static enum Result file_open(const char *file_path, const char *mode, FILE **out
 }
 
 static enum LoopAction commands_handler(struct Store *store) {
-    if (NULL_then_fuck(fgets(input_line, MAX_LINE_SIZ, stdin), FUCK_READING_LINE)) return LOOP_FUCK;
-    input_line[strcspn(input_line, "\n")] = '\0';  // remove `\n` from idiot `fgets`
+    if (!readline(input_line, MAX_LINE_SIZ, stdin)) {
+        FUCKING(FUCK_READING_LINE);
+        return LOOP_FUCK;
+    }
     char *tok_state = NULL;
     char *command_str = strtok_r(input_line, SPACES, &tok_state);
     if (NULL_then_fuck(command_str, FUCK_INPUT_LINE)) return LOOP_FUCK;
@@ -160,20 +162,14 @@ static enum LoopAction commands_handler(struct Store *store) {
         }
         case CMD_QUIT:
             puts("BYE");
-            if (tok_state != NULL && strtok_r(NULL, SPACES, &tok_state) != NULL) {
-                FUCKING(FUCK_INPUT_ARGUMENT);
-                return LOOP_FUCK;
-            }
+            if (not_eol_then_fuck(tok_state)) return LOOP_FUCK;
             return LOOP_QUIT;
         default:
             FUCKING(FUCK_INPUT_COMMAND);
             return LOOP_FUCK;
     }
     assert(store_res == RES_OK);
-    if (tok_state != NULL && strtok_r(NULL, SPACES, &tok_state) != NULL) {
-        FUCKING(FUCK_INPUT_ARGUMENT);
-        return LOOP_FUCK;
-    }
+    if (not_eol_then_fuck(tok_state)) return LOOP_FUCK;
     return LOOP_OK;
 }
 

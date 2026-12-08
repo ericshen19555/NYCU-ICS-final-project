@@ -61,6 +61,12 @@ enum Result gift_update(struct Gift *gift, const struct Prod *prod) {
     return RES_OK;
 }
 
+void gift_reset(struct Gift *gift) {
+    assert(gift != NULL);
+    struct Vector *vec = (struct Vector *)gift;
+    vector_clear(vec);
+}
+
 static bool giftcand_isvalid(const struct GiftCand *cand) {
     assert(cand != NULL);
     const struct Prod *prod = cand->prod;

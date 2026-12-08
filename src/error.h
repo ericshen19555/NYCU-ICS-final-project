@@ -20,6 +20,7 @@
 #define FUCK_EMPTY_STOCK_LINE   "read a lonely stock line with no chars' company in the dead of night :pensive:"
 #define FUCK_NO_DELIM           "found no delimiter in the stock line to split my longing for you :broken_heart:"
 #define FUCK_ZERO_QTY           "got 0 qty, just like your warmth for me :wilted_rose:"
+#define FUCK_LOAD_BATCH_NO_PROD "during LOADing our memories, you yakusokued to give this prod in PRODUCTS lines but you didn't, I cannot gaman you anymore!"
 
 #define FUCKING(msg) \
     fprintf(stderr, FUCK_PREFIX "%s (at %s:%d)\n", msg, __FILE_NAME__, __LINE__)

@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include "prod.h"
 #include "cart.h"
+#include "utils.h"
 #include "valuation.h"
 
 struct Promo {
@@ -22,13 +23,7 @@ struct PromoCtx {
 struct Promo *new_promo() {
     struct Promo *promo = malloc(sizeof(struct Promo));
     if (promo == NULL) return NULL;
-    *promo = (struct Promo){
-        .has_promo = false, 
-        .trigger_prod = NULL, 
-        .min_qty = 0, 
-        .target_prod = NULL, 
-        .price_pct = 0
-    };
+    promo_reset(promo);
     return promo;
 }
 
@@ -40,6 +35,16 @@ void free_promo(struct Promo *promo) {
 void free_promoctx(struct PromoCtx *ctx) {
     if (ctx == NULL) return;
     free(ctx);
+}
+
+void promo_reset(struct Promo *promo) {
+    *promo = (struct Promo){
+        .has_promo = false, 
+        .trigger_prod = NULL, 
+        .min_qty = 0, 
+        .target_prod = NULL, 
+        .price_pct = 0
+    };
 }
 
 // command: PROMO <A> <N> <B> <P>
@@ -86,4 +91,14 @@ Percent promo_get_pct(const struct PromoCtx *ctx, const struct Prod *query_prod)
         }
     }
     return (Percent)100;
+}
+
+bool promo_save(const struct Promo *promo, FILE *fp) {
+    assert(promo != NULL);
+    assert(fp != NULL);
+    fprintf(fp, "PROMO %d\n", promo->has_promo);
+    if (promo->has_promo) {
+        fprintf(fp, "%s %zu %s %" PRIPercent "\n", prod_id(promo->trigger_prod), promo->min_qty, prod_id(promo->target_prod), promo->price_pct);
+    }
+    return ferror(fp) == 0;
 }

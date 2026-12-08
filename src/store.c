@@ -6,6 +6,7 @@
 #include "cart.h"
 #include "prod.h"
 #include "gift.h"
+#include "utils.h"
 #include "batch.h"
 #include "promotion.h"
 #include "valuation.h"
@@ -15,7 +16,22 @@
 #define MAX_LINE_LEN 128
 #define MAX_LINE_SIZ (MAX_LINE_LEN + 2)
 
-char file_line[MAX_LINE_SIZ];
+#define EAT_HEADER(str) do {                                        \
+    char *_tok = strtok_r(NULL, SPACES, &tok_state);                \
+    if (NULL_then_fuck((_tok), FUCK_INPUT_LINE)) return RES_FUCK;   \
+    if (strcmp((_tok), (str))) {                                    \
+        FUCKING(FUCK_INPUT_LINE);                                   \
+        return RES_FUCK;                                            \
+    }                                                               \
+} while (0)
+
+#define PARSE_ARG() ({                                                  \
+    char *_tok = strtok_r(NULL, SPACES, &tok_state);                    \
+    if (NULL_then_fuck((_tok), FUCK_INPUT_ARGUMENT)) return RES_FUCK;   \
+    _tok;                                                               \
+})
+
+char file_line[MAX_LINE_SIZ * 2];  // buffer double lined product
 
 struct Store {
     size_t next_batch_id;
@@ -60,14 +76,46 @@ void free_store(struct Store *store) {
     free(store);
 }
 
+// when prod not found, insert if name is given (not NULL) else FUCK_LOAD_BATCH_NO_PROD
+static enum Result store_add_batch(struct Store *store, const char *pid, const char *name, size_t qty, Money cost, size_t *next_batch_id_ptr) {
+    assert(store != NULL);
+    assert(pid != NULL);
+    struct Map *prods = store->prods;
+    struct Prod *prod = find_prod(prods, pid);
+    if (prod == NULL) {
+        if (NULL_then_fuck(name, FUCK_LOAD_BATCH_NO_PROD)) return RES_FUCK;
+        prod = new_prod(pid, name);
+        if (NULL_then_fuck(prod, FUCK_OOM)) return RES_FUCK;
+        const char *new_prod_id = prod_id(prod);
+        if (NULL_then_fuck(map_insert(prods, &new_prod_id, &prod), FUCK_OOM)) {
+            free_prod(prod);
+            return RES_FUCK;
+        }
+    }
+    if (qty == 0) {
+        FUCKING(FUCK_ZERO_QTY);
+        return RES_FUCK;
+    }
+    struct Batch *batch = new_batch(next_batch_id_ptr, qty, cost);
+    if (NULL_then_fuck(batch, FUCK_OOM)) return RES_FUCK;
+    enum Result prod_res = prod_add_batch(prod, batch);
+    if (prod_res == RES_FUCK) {  // fucking OOM in prod_add_batch
+        free_batch(batch);  // ownership transfer failed
+        return RES_FUCK;
+    }
+    assert(prod_res == RES_OK);
+    enum Result gift_res = gift_update(store->gift, prod);
+    if (gift_res == RES_FUCK) return RES_FUCK;  // fucking OOM in gift_update
+    assert(gift_res == RES_OK || !prod_available(prod, 1));
+    return RES_OK;
+}
+
 enum Result store_import(struct Store *store, FILE *fp, size_t *out_batch_count) {
     assert(store != NULL);
     assert(fp != NULL);
-    struct Map *prods = store->prods;
     size_t batch_count = 0;
-    while (fgets(file_line, MAX_LINE_SIZ, fp) != NULL) {
-        size_t len = strcspn(file_line, "\n");
-        file_line[len] = '\0';
+    while (readline(file_line, MAX_LINE_SIZ, fp)) {
+        size_t len = strlen(file_line);
         if (len == 0) {
             FUCKING(FUCK_EMPTY_STOCK_LINE);
             return RES_FUCK;
@@ -84,33 +132,11 @@ enum Result store_import(struct Store *store, FILE *fp, size_t *out_batch_count)
         *sep = '\0';
         char *cost_str = sep + 3;
 
-        struct Prod *prod = find_prod(prods, pid);
-        if (prod == NULL) {
-            prod = new_prod(pid, name);
-            if (NULL_then_fuck(prod, FUCK_OOM)) return RES_FUCK;
-            const char *new_prod_pid = prod_id(prod);
-            if (NULL_then_fuck(map_insert(prods, &new_prod_pid, &prod), FUCK_OOM)) {
-                free_prod(prod);
-                return RES_FUCK;
-            }
-        }
         size_t qty = qty_from_str(qty_str);
-        if (qty == 0) {
-            FUCKING(FUCK_ZERO_QTY);
-            return RES_FUCK;
-        }
         Money cost = price_from_str(cost_str);
-        struct Batch *batch = new_batch(&store->next_batch_id, qty, cost);
-        if (NULL_then_fuck(batch, FUCK_OOM)) return RES_FUCK;
-        enum Result prod_res = prod_add_batch(prod, batch);
-        if (prod_res == RES_FUCK) {  // fucking OOM in prod_add_batch
-            free_batch(batch);  // ownership transfer failed
-            return RES_FUCK;
-        }
-        assert(prod_res == RES_OK);
-        enum Result gift_res = gift_update(store->gift, prod);
-        if (gift_res == RES_FUCK) return RES_FUCK;  // fucking OOM in gift_update
-        assert(gift_res == RES_OK || !prod_available(prod, 1));
+        enum Result batch_res = store_add_batch(store, pid, name, qty, cost, &store->next_batch_id);
+        if (batch_res == RES_FUCK) return RES_FUCK;
+        assert(batch_res == RES_OK);
         ++batch_count;
     }
     if (out_batch_count != NULL) {
@@ -330,15 +356,137 @@ enum Result store_report(struct Store *store) {
 enum Result store_save(const struct Store *store, FILE *fp) {
     assert(store != NULL);
     assert(fp != NULL);
-    // TODO
-    // assert(false);
+    fprintf(fp, "NEXT_BATCH %zu\n", store->next_batch_id);
+    fprintf(fp, "PRODUCTS %zu\n", map_size(store->prods));
+    struct Vector *pids = store_sorted_pid(store->prods);
+    if (NULL_then_fuck(pids, FUCK_OOM)) return RES_FUCK;
+    size_t remaining_batch = 0;
+    for (const char **ptr = vector_begin(pids); ptr != vector_end(pids); ++ptr) {
+        const char *pid = *ptr;
+        const struct Prod *prod = prod_from_id(pid);
+        fprintf(fp, "%s %" PRIMoney "\n%s\n", pid, prod_price(prod), prod_name(prod));
+        remaining_batch += prod_batch_count(prod);
+    }
+    promo_save(store->promo, fp);
+    fprintf(fp, "TOTALS %" PRIMoney " %" PRIMoney " %" PRIMoney "\n", val_revenue(&store->val), val_cogs(&store->val), val_gift_cost(&store->val));
+    fprintf(fp, "BATCHES %zu\n", remaining_batch);
+    for (const char **ptr = vector_begin(pids); ptr != vector_end(pids); ++ptr) {
+        const char *pid = *ptr;
+        const struct Prod *prod = prod_from_id(pid);
+        prod_save_batch(prod, fp);
+    }
+
+    free_vector(pids);
+    if (ferror(fp) != 0) {
+        ERRING(ERR_FILE_OPEN);
+        return RES_ERR;
+    }
     return RES_OK;
+}
+
+static void store_reset(struct Store *store) {
+    store->next_batch_id = 1;
+    promo_reset(store->promo);
+    map_clear(store->carts);
+    map_clear(store->prods);
+    gift_reset(store->gift);
+    store->val = (struct Valuation){0};
 }
 
 enum Result store_load(struct Store *store, FILE *fp) {
     assert(store != NULL);
     assert(fp != NULL);
-    // TODO
-    // assert(false);
+    store_reset(store);  // there won't be any error, only fucks
+    char *tok_state = file_line;
+
+    if (no_readline_then_fuck(file_line, MAX_LINE_SIZ, fp)) return RES_FUCK;
+    tok_state = file_line;
+    EAT_HEADER("NEXT_BATCH");
+    char *next_batch_id_str = PARSE_ARG();
+    if (not_eol_then_fuck(tok_state)) return RES_FUCK;
+    store->next_batch_id = qty_from_str(next_batch_id_str);  // TODO: refactor, more percise function (?)
+
+    if (no_readline_then_fuck(file_line, MAX_LINE_SIZ, fp)) return RES_FUCK;
+    tok_state = file_line;
+    EAT_HEADER("PRODUCTS");
+    char *product_count_str = PARSE_ARG();
+    if (not_eol_then_fuck(tok_state)) return RES_FUCK;
+    size_t product_count = qty_from_str(product_count_str);
+    while (product_count) {
+        if (no_readline_then_fuck(file_line, MAX_LINE_SIZ, fp)) return RES_FUCK;
+        tok_state = file_line;
+        char *pid = PARSE_ARG(), *price_str = PARSE_ARG();
+        if (not_eol_then_fuck(tok_state)) return RES_FUCK;
+
+        if (no_readline_then_fuck(file_line + MAX_LINE_SIZ, MAX_LINE_SIZ, fp)) return RES_FUCK;
+        char *name = file_line + MAX_LINE_SIZ;
+
+        struct Prod *prod = new_prod(pid, name);
+        if (NULL_then_fuck(prod, FUCK_OOM)) return RES_FUCK;
+        const char *new_prod_id = prod_id(prod);
+        if (NULL_then_fuck(map_insert(store->prods, &new_prod_id, &prod), FUCK_OOM)) {
+            free_prod(prod);
+            return RES_FUCK;
+        }
+        Money price = price_from_str(price_str);
+        if (price != -1) {
+            enum Result price_res = store_prod_price(store, pid, price);  // TODO: need internal function
+            if (price_res == RES_FUCK) return RES_FUCK;
+            assert(price_res == RES_OK);  // expected no ERR
+        }
+
+        --product_count;
+    }
+
+    if (no_readline_then_fuck(file_line, MAX_LINE_SIZ, fp)) return RES_FUCK;
+    tok_state = file_line;
+    EAT_HEADER("PROMO");
+    char *has_promo_str = PARSE_ARG();
+    if (not_eol_then_fuck(tok_state)) return RES_FUCK;
+    if (has_promo_str[1] != '\0' || (has_promo_str[0] != '0' && has_promo_str[0] != '1')) {
+        FUCKING(FUCK_INPUT_ARGUMENT);
+        return RES_FUCK;
+    }
+    if (has_promo_str[0] == '1') {
+        if (no_readline_then_fuck(file_line, MAX_LINE_SIZ, fp)) return RES_FUCK;
+        tok_state = file_line;
+        char *Aid = PARSE_ARG(), *N_str = PARSE_ARG(), *Bid = PARSE_ARG(), *P_str = PARSE_ARG();
+        if (not_eol_then_fuck(tok_state)) return RES_FUCK;
+        size_t N = qty_from_str(N_str);
+        Percent P = strtol(P_str, NULL, 10);  // TODO: proper convert function
+        enum Result promo_res = store_update_promo(store, Aid, N, Bid, P);
+        if (promo_res == RES_FUCK) return RES_FUCK;
+    }
+
+    if (no_readline_then_fuck(file_line, MAX_LINE_SIZ, fp)) return RES_FUCK;
+    tok_state = file_line;
+    EAT_HEADER("TOTALS");
+    char *revenue_str = PARSE_ARG(), *cogs_str = PARSE_ARG(), *gift_cost_str = PARSE_ARG();
+    if (not_eol_then_fuck(tok_state)) return RES_FUCK;
+    Money revenue   = price_from_str(revenue_str);
+    Money cogs      = price_from_str(cogs_str);
+    Money gift_cost = price_from_str(gift_cost_str);
+    val_record(&store->val, revenue, cogs, gift_cost);
+
+    if (no_readline_then_fuck(file_line, MAX_LINE_SIZ, fp)) return RES_FUCK;
+    tok_state = file_line;
+    EAT_HEADER("BATCHES");
+    char *batch_count_str = PARSE_ARG();
+    size_t batch_count = qty_from_str(batch_count_str);
+    if (not_eol_then_fuck(tok_state)) return RES_FUCK;
+    while (batch_count) {
+        if (no_readline_then_fuck(file_line, MAX_LINE_SIZ, fp)) return RES_FUCK;
+        tok_state = file_line;
+        char *pid = PARSE_ARG(), *bid_str = PARSE_ARG(), *qty_str = PARSE_ARG(), *cost_str = PARSE_ARG();
+        if (not_eol_then_fuck(tok_state)) return RES_FUCK;
+        size_t bid = qty_from_str(bid_str);  // TODO: refactor, more percise function (?)
+        size_t qty = qty_from_str(qty_str);
+        Money cost = price_from_str(cost_str);
+        enum Result batch_res = store_add_batch(store, pid, NULL, qty, cost, &bid);
+        if (batch_res == RES_FUCK) return RES_FUCK;
+        assert(batch_res == RES_OK);
+        --batch_count;
+    }
+
     return RES_OK;
 }
