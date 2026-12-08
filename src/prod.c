@@ -178,7 +178,7 @@ void prod_query(const struct Prod *prod) {
     if (prod->price == -1) {
         printf("QUERY %s %s price=none stock=%zu\n", prod_id(prod), prod_name(prod), prod->stock);
     } else {
-        printf("QUERY %s %s price=%d stock=%zu\n", prod_id(prod), prod_name(prod), prod->price, prod->stock);
+        printf("QUERY %s %s price=%" PRIMoney " stock=%zu\n", prod_id(prod), prod_name(prod), prod->price, prod->stock);
     }
     if (prod->stock == 0) return;
     const struct ListNode *begin = list_begin(prod->batches);
