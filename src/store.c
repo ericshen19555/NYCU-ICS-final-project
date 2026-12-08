@@ -156,8 +156,8 @@ enum Result store_new_cart(struct Store *store, const char *cid) {
     assert(cid != NULL);
     struct Cart *cart = new_cart(cid, prod_hash_pid, prod_equal_pid);
     if (cart == NULL) return RES_FUCK;  // fucking in new_cart
-    const char *new_cart_cid = cart_id(cart);
-    struct MapEntry *cart_entry = map_assign(store->carts, &new_cart_cid, &cart);
+    const char *new_cart_id = cart_id(cart);
+    struct MapEntry *cart_entry = map_assign(store->carts, &new_cart_id, &cart);
     if (NULL_then_fuck(cart_entry, FUCK_OOM)) {
         free_cart(cart);
         return RES_FUCK;

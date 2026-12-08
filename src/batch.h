@@ -3,7 +3,7 @@
 
 struct Batch;
 
-size_t batch_bid(const struct Batch *batch);
+size_t batch_id(const struct Batch *batch);
 size_t batch_qty(const struct Batch *batch);
 Money batch_cost(const struct Batch *batch);
 

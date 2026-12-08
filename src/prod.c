@@ -177,6 +177,7 @@ void prod_query(const struct Prod *prod) {
     const struct ListNode *end = list_end(prod->batches);
     for (const struct ListNode *node = begin; node != end; node = list_node_next(node)) {
         const struct Batch *batch = *(const struct Batch **)list_node_data(node);
-        printf("  #%zu qty=%zu cost=%d\n", batch_bid(batch), batch_qty(batch), batch_cost(batch));
+        printf("  #%zu qty=%zu cost=%d\n", batch_id(batch), batch_qty(batch), batch_cost(batch));
+    }
     }
 }

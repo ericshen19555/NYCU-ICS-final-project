@@ -10,7 +10,7 @@ struct Batch {
     Money cost;
 };
 
-size_t batch_bid(const struct Batch *batch) {
+size_t batch_id(const struct Batch *batch) {
     assert(batch != NULL);
     return batch->bid;
 }
