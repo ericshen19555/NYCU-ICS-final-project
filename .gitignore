@@ -11,3 +11,10 @@ __pycache__
 inventory
 
 coverage_*
+
+*.aux
+*.log
+*.out
+*.synctex.gz
+_minted
+docs/report.pdf
