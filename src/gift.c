@@ -73,7 +73,7 @@ static bool giftcand_isvalid(const struct GiftCand *cand) {
     return prod_available(prod, 1) && giftcand_calc_key(prod) == cand->key;
 }
 
-struct Prod *gift_get(struct Gift *gift) {
+struct Prod *gift_take(struct Gift *gift) {
     assert(gift != NULL);
     struct Vector *vec = (struct Vector *)gift;
     while (!vector_empty(vec) && !giftcand_isvalid(vector_front(vec))) {

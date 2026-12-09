@@ -299,7 +299,7 @@ enum Result store_cart_checkout(struct Store *store, const char *cid) {
     size_t got_gift = 0;
     Money gift_cost = 0;
     while (got_gift < expected_gift) {
-        struct Prod *prod = gift_get(store->gift);
+        struct Prod *prod = gift_take(store->gift);
         if (prod == NULL) break;  // no more gift
         Money unit_cost = prod_oldest_batch_cost(prod);
         printf("GIFT %s @%" PRIMoney "\n", prod_id(prod), unit_cost);
