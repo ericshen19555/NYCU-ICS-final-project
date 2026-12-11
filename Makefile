@@ -35,7 +35,7 @@ $(TEST_TARGET): $(TEST_SRCS) $(SRCS) $(HDRS)
 test: $(TEST_TARGET)
 	./$(TEST_TARGET) --verbose
 
-$(HASH_HEADER): $(GPERF_SRC)
+$(HASH_HEADER):
 	gperf -t -N lookup_command $(GPERF_SRC) > $(HASH_HEADER)
 gen_hash:
 	$(MAKE) -B $(HASH_HEADER)
