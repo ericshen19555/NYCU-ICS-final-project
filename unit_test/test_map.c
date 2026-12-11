@@ -255,6 +255,14 @@ Test(map_collide, bucket_chain_operations) {
     cr_assert(map_empty(mp));
 }
 
+Test(map_collide, missing_key_after_hash_collision) {
+    int existing = 10;
+    int value = 100;
+    int missing = 20;
+    cr_assert_not_null(map_insert(mp, &existing, &value));
+    cr_assert_not(map_contains(mp, &missing));
+}
+
 Test(map_ptr, ownership_lifecycle) {
     int *k1 = int_ptr(1);
     int *v1 = int_ptr(10);

@@ -32,8 +32,8 @@ static enum Result file_open(const char *file_path, const char *mode, FILE **out
     return RES_OK;
 }
 
-static enum LoopAction commands_handler(struct Store *store) {
-    if (!readline(input_line, MAX_LINE_SIZ, stdin)) {
+static enum LoopAction commands_handler(struct Store *store, FILE *input) {
+    if (!readline(input_line, MAX_LINE_SIZ, input)) {
         FUCKING(FUCK_READING_LINE);
         return LOOP_FUCK;
     }
@@ -182,14 +182,18 @@ static enum LoopAction commands_handler(struct Store *store) {
     return LOOP_OK;
 }
 
-enum LoopAction command_loop(void) {
+enum LoopAction command_loop_stream(FILE *input) {
     struct Store *store = new_store();
     if (NULL_then_fuck(store, FUCK_OOM)) return LOOP_FUCK;
     enum LoopAction loop_res;
     while (true) {
-        loop_res = commands_handler(store);
+        loop_res = commands_handler(store, input);
         if (loop_res == LOOP_FUCK || loop_res == LOOP_QUIT) break;
     }
     free_store(store);
     return loop_res;
+}
+
+enum LoopAction command_loop(void) {
+    return command_loop_stream(stdin);
 }

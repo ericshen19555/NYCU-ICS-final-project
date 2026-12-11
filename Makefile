@@ -24,16 +24,27 @@ HDRS   = $(shell find src -name "*.h")
 TARGET = inventory
 
 TEST_SRCS   = $(wildcard unit_test/test_*.c)
-TEST_TARGET = run_tests
+TEST_TARGETS = $(TEST_SRCS:.c=.bin)
+TEST_SUPPORT = unit_test/fail_alloc.c
+TEST_WRAP = -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc
+TEST_CFLAGS = -g -O0 -DNDEBUG --coverage
 
 all: $(TARGET)
 $(TARGET): $(SRCS) $(HDRS)
 	$(CC) $(CFLAGS) $(SRCS) -o $(TARGET) -lm
 
-$(TEST_TARGET): $(TEST_SRCS) $(SRCS) $(HDRS)
-	$(CC) $(CFLAGS) $(TEST_SRCS) $(filter-out $(MAIN), $(SRCS)) -o $(TEST_TARGET) -lm $(TEST_LIBS)
-test: $(TEST_TARGET)
-	./$(TEST_TARGET) --verbose
+unit_test/%.bin: unit_test/%.c $(TEST_SUPPORT) $(SRCS) $(HDRS)
+	$(CC) $(CFLAGS) $(TEST_CFLAGS) $< $(TEST_SUPPORT) $(filter-out $(MAIN), $(SRCS)) -o $@ -lm $(TEST_LIBS) $(TEST_WRAP)
+unit_test/test_command_internal.bin: unit_test/test_command_internal.c $(TEST_SUPPORT) $(SRCS) $(HDRS)
+	$(CC) $(CFLAGS) $(TEST_CFLAGS) $< $(TEST_SUPPORT) $(filter-out $(MAIN) src/command.c, $(SRCS)) -o $@ -lm $(TEST_LIBS) $(TEST_WRAP)
+unit_test/test_linked_list_internal.bin: unit_test/test_linked_list_internal.c $(TEST_SUPPORT) $(SRCS) $(HDRS)
+	$(CC) $(CFLAGS) $(TEST_CFLAGS) $< $(TEST_SUPPORT) $(filter-out $(MAIN) src/data_struct/linked_list.c, $(SRCS)) -o $@ -lm $(TEST_LIBS) $(TEST_WRAP)
+test: $(TEST_TARGETS)
+	@for test_bin in $(TEST_TARGETS); do ./$$test_bin --verbose -j1 || exit $$?; done
+coverage: test
+	gcovr -r . --filter 'src/' --exclude-unreachable-branches --txt
+	gcovr -r . --filter 'src/' --exclude-unreachable-branches --txt-metric branch
+	gcovr -r . --filter 'src/' --exclude-unreachable-branches --html-details unit_test/coverage_unit_test.html --html-title "Inventory Unit Test Coverage"
 
 $(HASH_HEADER):
 	gperf -t -N lookup_command $(GPERF_SRC) > $(HASH_HEADER)
@@ -41,6 +52,8 @@ gen_hash:
 	$(MAKE) -B $(HASH_HEADER)
 
 clean:
-	rm -f $(TARGET) $(TEST_TARGET)
+	rm -f $(TARGET) $(TEST_TARGETS) run_tests
+	rm -f unit_test/*.gcda unit_test/*.gcno
+	rm -f unit_test/coverage*
 
-.PHONY: all clean gen_hash test
+.PHONY: all clean gen_hash test coverage

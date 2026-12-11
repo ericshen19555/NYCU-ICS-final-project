@@ -11,6 +11,11 @@ __pycache__
 inventory
 
 coverage_*
+unit_test/coverage*
+*.gcda
+*.gcno
+*.gcov
+unit_test/*.bin
 
 *.aux
 *.log
