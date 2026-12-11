@@ -39,6 +39,7 @@ struct Cart *new_cart(const char *cid, CartKeyHashFn hash_fn, CartKeyEqualFn equ
     assert(cid != NULL);
     struct Cart *cart = malloc(sizeof(struct Cart));
     if (NULL_then_fuck(cart, FUCK_OOM)) return NULL;
+    cart->prod_counter = NULL;
     struct Map *mp = new_map(sizeof(char *), sizeof(size_t), hash_fn, equal_fn, NULL, NULL);
     if (NULL_then_fuck(mp, FUCK_OOM)) {
         free_cart(cart);

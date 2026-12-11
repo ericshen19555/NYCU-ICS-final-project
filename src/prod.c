@@ -134,9 +134,9 @@ bool prod_validate(const struct Prod *prod, size_t qty) {
 enum Result prod_add_batch(struct Prod *prod, const struct Batch *batch) {
     assert(prod != NULL);
     assert(batch != NULL);
+    if (NULL_then_fuck(list_push_back(prod->batches, &batch), FUCK_OOM)) return RES_FUCK;
     prod->stock += batch_qty(batch);
     prod->value += (Money)batch_qty(batch) * batch_cost(batch);
-    if (NULL_then_fuck(list_push_back(prod->batches, &batch), FUCK_OOM)) return RES_FUCK;
     return RES_OK;
 }
 

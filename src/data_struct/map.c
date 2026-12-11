@@ -333,9 +333,8 @@ void map_clear(struct Map *mp) {
     if (map_empty(mp)) return;
     map_free_all_entries(mp);
     list_clear(mp->_lst);
-    if (mp->_buckets != NULL) {
-        memset(mp->_buckets, 0, sizeof(struct ListNode *) * map_capacity(mp));
-    }
+    assert(mp->_buckets != NULL);
+    memset(mp->_buckets, 0, sizeof(struct ListNode *) * map_capacity(mp));
 }
 
 void free_map(struct Map *mp) {

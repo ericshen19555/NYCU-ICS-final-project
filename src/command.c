@@ -48,11 +48,11 @@ static enum LoopAction commands_handler(struct Store *store, FILE *input) {
             char *file_path = PARSE_ARG();
             FILE *fp = NULL;
             enum Result open_res = file_open(file_path, "r", &fp);
-            if (open_res == RES_FUCK) return LOOP_FUCK;
-            if (open_res == RES_ERR)  {
+            if (open_res == RES_ERR) {
                 store_res = RES_OK;  // error handled
                 break;
             }
+            assert(open_res == RES_OK);
             size_t batch_count = 0;
             store_res = store_import(store, fp, &batch_count);  // fucking in store_import
             fclose(fp);
@@ -127,7 +127,7 @@ static enum LoopAction commands_handler(struct Store *store, FILE *input) {
                 store_res = RES_OK;  // error handled
                 break;
             }
-            if (store_res == RES_FUCK) return LOOP_FUCK;
+            assert(store_res == RES_OK);
             // output QUERY result in store_prod_query
             break;
         }
@@ -141,11 +141,11 @@ static enum LoopAction commands_handler(struct Store *store, FILE *input) {
             char *file_path = PARSE_ARG();
             FILE *fp = NULL;
             enum Result open_res = file_open(file_path, "w", &fp);
-            if (open_res == RES_FUCK) return LOOP_FUCK;
-            if (open_res == RES_ERR)  {
+            if (open_res == RES_ERR) {
                 store_res = RES_OK;  // error handled
                 break;
             }
+            assert(open_res == RES_OK);
             store_res = store_save(store, fp);
             fclose(fp);
             if (store_res == RES_FUCK) return LOOP_FUCK;
@@ -157,11 +157,11 @@ static enum LoopAction commands_handler(struct Store *store, FILE *input) {
             char *file_path = PARSE_ARG();
             FILE *fp = NULL;
             enum Result open_res = file_open(file_path, "r", &fp);
-            if (open_res == RES_FUCK) return LOOP_FUCK;
-            if (open_res == RES_ERR)  {
+            if (open_res == RES_ERR) {
                 store_res = RES_OK;  // error handled
                 break;
             }
+            assert(open_res == RES_OK);
             store_res = store_load(store, fp);
             fclose(fp);
             if (store_res == RES_FUCK) return LOOP_FUCK;

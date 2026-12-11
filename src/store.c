@@ -340,6 +340,7 @@ enum Result store_prod_query(struct Store *store, const char *pid) {
 
 static struct Vector *store_sorted_pid(struct Map *prods) {
     struct Vector *vec = new_vector(sizeof(const char *), NULL);
+    if (vec == NULL) return NULL;
     if (!vector_reserve(vec, map_size(prods))) {
         free_vector(vec);
         return NULL;
@@ -452,7 +453,8 @@ enum Result store_load(struct Store *store, FILE *fp) {
         Money price = price_from_str(price_str);
         if (price != -1) {
             enum Result price_res = store_prod_price(store, pid, price);  // TODO: need internal function
-            if (price_res == RES_FUCK) return RES_FUCK;
+            // prods have no stock yet, and will never trigger gift update thus return RES_FUCK
+            (void)price_res;
             assert(price_res == RES_OK);  // expected no ERR
         }
 
