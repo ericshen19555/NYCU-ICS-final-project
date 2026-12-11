@@ -45,7 +45,7 @@ static enum LoopAction commands_handler(struct Store *store) {
     enum Result store_res;
     switch (command->id) {
         case CMD_IMPORT: {
-            char *file_path = tok_state; tok_state = NULL;
+            char *file_path = PARSE_ARG();
             FILE *fp = NULL;
             enum Result open_res = file_open(file_path, "r", &fp);
             if (open_res == RES_FUCK) return LOOP_FUCK;
@@ -138,7 +138,7 @@ static enum LoopAction commands_handler(struct Store *store) {
             break;
         }
         case CMD_SAVE: {
-            char *file_path = tok_state; tok_state = NULL;
+            char *file_path = PARSE_ARG();
             FILE *fp = NULL;
             enum Result open_res = file_open(file_path, "w", &fp);
             if (open_res == RES_FUCK) return LOOP_FUCK;
@@ -154,7 +154,7 @@ static enum LoopAction commands_handler(struct Store *store) {
             break;
         }
         case CMD_LOAD: {
-            char *file_path = tok_state; tok_state = NULL;
+            char *file_path = PARSE_ARG();
             FILE *fp = NULL;
             enum Result open_res = file_open(file_path, "r", &fp);
             if (open_res == RES_FUCK) return LOOP_FUCK;
