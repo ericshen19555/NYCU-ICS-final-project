@@ -4,6 +4,8 @@
 
 但這樣太無聊了，什麼也學不到，因此我決定自己手寫所有程式碼，學習真實專案開發的流程，並且累積決策經驗，朝 best practice 前進！
 
+*以下內容皆只截止到 `f23bb96` 這筆 commit，後續又有一點小(?)進度，但改報告太耗心力了，寫在 [<u>後記</u>](#後記) 當補丁。*
+
 ## 基本資料
 
 | 項目 | 內容 |
@@ -791,3 +793,19 @@ b24ec7d 12/01 03:17 fix: typo 'initiallized', my eng is so freeking POOR
 `assignment.pdf` 第 1.2 節寫著只能修改模板 `Makefile` 的 `SRCS` 與 `HDRS` 兩行，不准改 `CC`, `CFLAGS` 或編譯指令，還要求所有 `.c` 和 `.h` 檔全部丟在根目錄。不是兄弟，快三十個 `.c`/`.h` 檔加上測試與 `gperf` 全部攤平塞在根目錄裡是什麼義大利麵？限制不准在 `Makefile` 加 `-Isrc` 和 `$(shell find src ...)` 也完全不符合正常的專案習慣。所以我最後還是按照正規邏輯分資料夾並改寫了 `Makefile`（順便加上 `test` 與 `gen_hash` target），否則這還真像個大一計概期末報告。
 
 另外，雖然我拔掉了 `-D_GNU_SOURCE` 並自己手寫了 ISO C11 版的 `strlcpy` 與 `strtok_r`，程式裡確實還是用到幾個 GCC 擴充（像是 `__builtin_clzll`、`__builtin_ctzll`、`__FILE_NAME__`、`__attribute__((access(none, 1)))` 等），不過不管，顯然他能在 Linux `gcc` 上跑得很快樂。再者 `assignment.pdf` 第 1.2 節把 `strtok_r` 和 `strdup` 跟 `conio.h`、`windows.h` 一起列進禁用 API，然後說 *"They may work on Windows but fail on Linux"*。但 `strtok_r` 跟 `strdup` 明明是 POSIX 標準，在 Linux 上能 work、在 Windows MSVC 上才不能 work（Windows 的版本叫 `strtok_s` / `_strdup`），這完全反了吧，誰的 AI 寫的啊？下次記得開深度思考。
+
+---
+
+## 後記
+
+在 `46f2161` 確認好報告內容後，我把 push 上 GitHub 的版本 clone 下來 make 看看，結果發現因為解壓縮順序不同，觸發了 gperf 的自動重新編譯，而評測環境高機率沒有此套件，可能會導致編譯錯誤，因此我在 `ea0e8cf` 將 `command_hash.h` 去除對 `commands.gperf` 的依賴，僅在手動指定 `gen_hash` 的時候會重新編譯，以此解決 gperf 的問題。
+
+接著用 codex review 這個 clone 下來的完整專案，以獨立第三方的基準生成測試資料並嘗試 hack，他發現我在 `command` 裡面 `IMPORT`, `SAVE`, `LOAD` 時解析檔名的邏輯依賴分隔字元為單一空格，但規則書內僅有保證以空白分隔，沒有保證空白數量，因此我在 `8479025` 中將 `file_path` 改為使用 `PARSE_ARG()` 的一致邏輯，確保在多空格分隔的情況下也可以解析出正確檔名。
+
+最後我令 codex 撰寫 unit test 並將 line, branches coverage 都衝到 100\%，包含未來展望中的 counter OOM 測試（我原本想自己研究看看具體怎麼寫的，但計網概作業快 due 了）。於是就有了：
+
+![Coverage 100%](unit_test_coverage.png)
+
+可以用 `make coverage` 執行覆蓋率測試，並產生 `.html`。
+
+在這過程中也修掉了一些原本忘記判掉、或者寫錯而可能導致 Memory Leak 或 Segment Fault 的 OOM 情況（`5600b7f`）。總之目前此專案的正確性已經達到了十分高的程度，但我也知道 unit test 通過不代表持久化的狀態不會連鎖影響導致 bug，且我並沒有時間和能力人工審核 codex 產生的所有 unit test，只能把它當作是一個簡單的里程碑，代表我的程式碼至少被完整跑通了一次。
