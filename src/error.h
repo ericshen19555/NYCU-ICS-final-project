@@ -14,6 +14,7 @@
 #define FUCK_INPUT_ARGUMENT     "the input argument was fucked."
 #define FUCK_FILE               "fucked when fucking a file."
 #define FUCK_OOM                "fucked while panhandling for spare bytes"
+#define FUCK_EXISTING_PID       "tried to get fucked as a new prod with existing pid during LOADing, who is that DOROBOU NEKO!!"
 #define FUCK_EXISTING_CID       "tried to fuck a new cart with existing cid, no no no i'm refusing to be the side piece"
 #define FUCK_PROMO_SAME_PROD    "fucked the same products during promotion"
 #define FUCK_PROMO_NO_PROD      "can't find the product to fuck during promotion"

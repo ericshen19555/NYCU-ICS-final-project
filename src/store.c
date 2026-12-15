@@ -448,6 +448,10 @@ enum Result store_load(struct Store *store, FILE *fp) {
         if (no_readline_then_fuck(file_line + MAX_LINE_SIZ, MAX_LINE_SIZ, fp)) return RES_FUCK;
         char *name = file_line + MAX_LINE_SIZ;
 
+        if (find_prod(store->prods, pid) != NULL) {
+            FUCKING(FUCK_EXISTING_PID);
+            return RES_FUCK;
+        }
         struct Prod *prod = new_prod(pid, name);
         if (NULL_then_fuck(prod, FUCK_OOM)) return RES_FUCK;
         const char *new_prod_id = prod_id(prod);
