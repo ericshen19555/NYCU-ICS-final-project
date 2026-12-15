@@ -22,8 +22,6 @@
     _tok;                                                               \
 })
 
-char input_line[MAX_LINE_SIZ];
-
 static enum Result file_open(const char *file_path, const char *mode, FILE **out_fp) {
     if (NULL_then_fuck(file_path, FUCK_INPUT_ARGUMENT)) return RES_FUCK;
     FILE *fp = fopen(file_path, mode);
@@ -33,6 +31,7 @@ static enum Result file_open(const char *file_path, const char *mode, FILE **out
 }
 
 static enum LoopAction commands_handler(struct Store *store, FILE *input) {
+    char input_line[MAX_LINE_SIZ];
     if (!readline(input_line, MAX_LINE_SIZ, input)) {
         FUCKING(FUCK_READING_LINE);
         return LOOP_FUCK;

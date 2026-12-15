@@ -31,8 +31,6 @@
     _tok;                                                               \
 })
 
-char file_line[MAX_LINE_SIZ * 2];  // buffer double lined product
-
 struct Store {
     size_t next_batch_id;
     struct Promo *promo;
@@ -119,6 +117,7 @@ enum Result store_import(struct Store *store, FILE *fp, size_t *out_batch_count)
     assert(store != NULL);
     assert(fp != NULL);
     size_t batch_count = 0;
+    char file_line[MAX_LINE_SIZ];
     while (readline(file_line, MAX_LINE_SIZ, fp)) {
         size_t len = strlen(file_line);
         if (len == 0) {
@@ -423,6 +422,8 @@ enum Result store_load(struct Store *store, FILE *fp) {
     assert(store != NULL);
     assert(fp != NULL);
     store_reset(store);  // there won't be any error, only fucks
+
+    char file_line[MAX_LINE_SIZ * 2];  // buffer double lined product
     char *tok_state = file_line;
 
     if (no_readline_then_fuck(file_line, MAX_LINE_SIZ, fp)) return RES_FUCK;
