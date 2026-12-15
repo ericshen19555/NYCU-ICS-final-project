@@ -183,6 +183,10 @@ enum Result store_update_promo(struct Store *store, const char *Aid, size_t N, c
 enum Result store_new_cart(struct Store *store, const char *cid) {
     assert(store != NULL);
     assert(cid != NULL);
+    if (find_cart(store->carts, cid) != NULL) {
+        FUCKING(FUCK_EXISTING_CID);
+        return RES_FUCK;
+    }
     struct Cart *cart = new_cart(cid, prod_hash_pid, prod_equal_pid);
     if (cart == NULL) return RES_FUCK;  // fucking in new_cart
     const char *new_cart_id = cart_id(cart);
