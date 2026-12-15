@@ -182,6 +182,8 @@ Test(store, small_invalid_inputs_and_output_failures) {
     FILE *bad_load = input("NEXT_BATCH 1\nPRODUCTS 0\nPROMO 2\n");
     cr_assert_eq(store_load(s, bad_load), RES_FUCK);
     fclose(bad_load);
+    cr_assert_eq(store_new_cart(s, "C"), RES_OK);
+    cr_assert_eq(store_new_cart(s, "C"), RES_FUCK);
     free_store(s);
 }
 
